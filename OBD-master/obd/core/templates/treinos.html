@@ -26,6 +26,7 @@
   <nav class="tr-tabs" role="tablist" aria-label="Seções">
     <button class="tr-tab" type="button" role="tab" id="tr-tab-treino" data-tab="treino" aria-selected="true">Treino</button>
     <button class="tr-tab" type="button" role="tab" id="tr-tab-registro" data-tab="registro" aria-selected="false">Registro</button>
+    <button class="tr-tab" type="button" role="tab" id="tr-tab-estat" data-tab="estatisticas" aria-selected="false">Estatísticas</button>
   </nav>
 
   <!-- TREINO -->
@@ -77,6 +78,35 @@
       </div>
     </div>
   </section>
+
+  <!-- ESTATÍSTICAS DOS FECHAMENTOS -->
+  <section class="tr-page" id="tr-estat" hidden>
+    <div class="tr-bar">
+      <label for="tr-st-per" class="tr-meta">Período</label>
+      <select id="tr-st-per" class="tr-select tr-auto">
+        <option value="0">Desde o início</option>
+        <option value="90">Últimos 90 dias</option>
+        <option value="30">Últimos 30 dias</option>
+        <option value="t10">Últimos 10 treinos</option>
+      </select>
+    </div>
+    <div class="tr-tiles">
+      <div class="tr-tile"><div class="tr-pk">Taxa de fechamento</div><div class="tr-tv" id="fs-taxa">—</div><div class="tr-ps" id="fs-taxa-s"></div></div>
+      <div class="tr-tile"><div class="tr-pk">Tentativas</div><div class="tr-tv" id="fs-tent">—</div></div>
+      <div class="tr-tile"><div class="tr-pk">Fechamentos</div><div class="tr-tv" id="fs-fech">—</div></div>
+      <div class="tr-tile"><div class="tr-pk">Treinos</div><div class="tr-tv" id="fs-trei">—</div></div>
+      <div class="tr-tile"><div class="tr-pk">Média de mãos</div><div class="tr-tv" id="fs-maos">—</div><div class="tr-ps">para fechar</div></div>
+      <div class="tr-tile"><div class="tr-pk">Desde</div><div class="tr-tv" id="fs-desde">—</div></div>
+    </div>
+    <div class="tr-card"><h2 class="tr-h2">% de fechamento por valor</h2><p class="tr-note">Em vermelho, os 3 mais difíceis<span id="fs-top3"></span>. A linha tracejada é a taxa do período.</p><div class="tr-grafico" id="fs-g-pct"></div></div>
+    <div class="tr-card"><h2 class="tr-h2">Evolução da taxa de fechamento</h2><p class="tr-note">Cada ponto é um treino; a linha escura é a média dos últimos 5.</p><div class="tr-grafico tr-alto" id="fs-g-evol"></div></div>
+    <div class="tr-card"><h2 class="tr-h2">Média de mãos para fechar</h2><p class="tr-note">Só as tentativas que fecharam. Quanto menor, melhor.</p><div class="tr-grafico" id="fs-g-maos"></div></div>
+    <div class="tr-card"><h2 class="tr-h2">Tentativas por treino</h2><p class="tr-note">Quantas tentativas foram precisas para passar pelos 10 valores. Menos é melhor.</p><div class="tr-grafico" id="fs-g-tent"></div></div>
+    <div class="tr-card"><h2 class="tr-h2">Com quantas mãos você fecha</h2><p class="tr-note">Todos os fechamentos do período, pelo número de mãos.</p><div class="tr-grafico" id="fs-g-dist"></div></div>
+    <div class="tr-card"><h2 class="tr-h2">Desempenho por valor</h2><p class="tr-note">Do melhor para o pior.</p>
+      <div class="tr-scroll"><table class="tr-table" id="fs-tab"><thead><tr><th>Valor</th><th>Tentativas</th><th>Fechamentos</th><th>% fechamento</th><th>Média de mãos</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
   </div>
 
   <!-- 100 DARDOS -->
@@ -120,6 +150,9 @@
       </div>
       <p class="tr-note" id="cs-viz"></p>
     </div>
+    <div class="tr-card"><h2 class="tr-h2">Evolução da média de 3 dardos</h2><p class="tr-note">Cada ponto é um treino completo no número escolhido; a linha escura é a média dos últimos 5.</p><div class="tr-grafico tr-alto" id="cs-g-evol"></div></div>
+    <div class="tr-card"><h2 class="tr-h2">Onde caem os dardos</h2><p class="tr-note">Todos os dardos do período. Verde é na seção; vermelho, nos vizinhos ou fora.</p><div class="tr-grafico" id="cs-g-dist"></div></div>
+    <div class="tr-card"><h2 class="tr-h2">Triplos por mão</h2><p class="tr-note">Quantas mãos tiveram 0, 1, 2 ou 3 triplos no número.</p><div class="tr-grafico" id="cs-g-tpm"></div></div>
     <div class="tr-card">
       <h2 class="tr-h2">Histórico</h2>
       <p class="tr-note">Todos os treinos de 100 dardos, do mais recente.</p>
@@ -144,6 +177,8 @@
 {% block jslib %}
 {{ sessoes_fechamentos|json_script:"tr-dados-fechamentos" }}
 {{ sessoes_cem|json_script:"tr-dados-cem" }}
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="{% static 'js/treinos-graficos.js' %}"></script>
 <script src="{% static 'js/treinos-fechamentos.js' %}"></script>
 <script src="{% static 'js/treinos-cem.js' %}"></script>
 {% endblock %}

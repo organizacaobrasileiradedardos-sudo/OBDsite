@@ -23,6 +23,7 @@
     document.getElementById('tr-cem').hidden = tipo !== 'cem';
     document.getElementById('tr-h1').textContent = TITULOS[tipo];
     if (tipo === 'cem') render();
+    else if (window.treinosRedesenharFechamentos) window.treinosRedesenharFechamentos();
     try { history.replaceState(null, '', tipo === 'cem' ? '#cem' : location.pathname + location.search); } catch (e) { /* sem histórico, tudo bem */ }
   }
   app.querySelectorAll('.tr-tipo').forEach((b) => b.addEventListener('click', () => mostrarTipo(b.dataset.tipo)));
@@ -246,8 +247,11 @@
     else if (+stPer.value > 0) { const d = new Date(); d.setDate(d.getDate() - +stPer.value); const lim = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; ss = ss.filter((s) => s.data >= lim); }
     const tot = { n: 0, pts: 0, T: 0, D: 0, S: 0, L: 0, LD: 0, LT: 0, R: 0, RD: 0, RT: 0, Lall: 0, Rall: 0, F: 0 };
     let best = 0, ult = null;
+    const tpm = [0, 0, 0, 0], evol = [];
     ss.forEach((s) => {
       const r = resumo(s);
+      r.maos.forEach((m) => { if (m.n === 3) tpm[m.t]++; });
+      evol.push({ id: s.id, t: idDate(s.id), v: r.media, sec: r.sec / r.n });
       Object.keys(tot).forEach((k) => { tot[k] += k === 'n' ? r.n : k === 'pts' ? r.pts : (r.cnt[k] || 0); });
       r.maos.forEach((m) => { if (m.n === 3) best = Math.max(best, m.pts); });
       ult = r.media;
@@ -264,6 +268,16 @@
       ? `Erros para o ${viz.L}: ${pct(tot.Lall / tot.n)} (T ${tot.LT} · D ${tot.LD} · S ${tot.L}) · para o ${viz.R}: ${pct(tot.Rall / tot.n)} (T ${tot.RT} · D ${tot.RD} · S ${tot.R}) · fora: ${pct(tot.F / tot.n)}.`
       : 'Ainda não há treinos completos neste número.';
 
+    const G = window.TreinosGraficos;
+    if (G) {
+      const msg = 'Ainda não há treinos completos neste número no período.';
+      G.linha($('#cs-g-evol'), evol, { fmtY: (v) => dec(v, 0), vazio: msg, titulo: (d) => idLabel(d.id), linhas: (d) => [`Média 3 dardos: ${dec(d.v)}`, `Na seção: ${pct(d.sec)}`, `Média dos últimos 5: ${dec(d.mm)}`] });
+      const dist = tot.n ? [['T', `T${alvo}`], ['D', `D${alvo}`], ['S', String(alvo)], ['Lall', String(viz.L)], ['Rall', String(viz.R)], ['F', 'Fora']].map(([k, lab]) => ({ k, lab, v: tot[k] / tot.n, n: tot[k] })) : [];
+      G.barras($('#cs-g-dist'), dist, { x: 'lab', y: 'v', fmtY: pct0, vazio: msg, cor: (d) => (['T', 'D', 'S'].includes(d.k) ? 'var(--tr-green)' : 'var(--tr-red)'), titulo: (d) => d.lab, linhas: (d) => [`${int(d.n)} dardos (${pct(d.v)})`] });
+      const totM = tpm.reduce((a, b) => a + b, 0);
+      G.barras($('#cs-g-tpm'), totM ? tpm.map((n, i) => ({ lab: `${i} ${i === 1 ? 'triplo' : 'triplos'}`, v: n / totM, n })) : [], { x: 'lab', y: 'v', fmtY: pct0, vazio: msg, titulo: (d) => d.lab, linhas: (d) => [`${int(d.n)} mãos (${pct(d.v)})`] });
+    }
+
     $('#cs-tab tbody').replaceChildren(...sessoes.filter((s) => s.dardos.length).slice().reverse().map((s) => {
       const r = resumo(s);
       const tr = document.createElement('tr');
@@ -277,6 +291,9 @@
     if (document.getElementById('tr-cem').hidden) return;
     renderAlvos(); renderLanc(); renderResumo();
   }
+
+  let rzT, rzW = window.innerWidth;
+  window.addEventListener('resize', () => { if (window.innerWidth === rzW) return; rzW = window.innerWidth; clearTimeout(rzT); rzT = setTimeout(render, 200); });
 
   window.addEventListener('beforeunload', (e) => { if (pending) { e.preventDefault(); e.returnValue = ''; } });
 

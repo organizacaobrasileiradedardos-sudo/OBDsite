@@ -661,6 +661,13 @@ lançada, e só grava o número no **OK**. O teclado numérico do iPhone não te
 confirmar perto dos números, e um teclado preso ao rodapé da tela ficava encoberto pela
 barra do Safari.
 
+A aba **Estatísticas** mostra, para o período escolhido (desde o início, 90 ou 30 dias,
+ou os últimos 10 treinos): a taxa de fechamento, a % de fechamento de cada valor com os
+3 mais difíceis em vermelho, a evolução treino a treino com a média dos últimos 5, a
+média de mãos para fechar cada valor, as tentativas por treino e com quantas mãos o
+atleta costuma fechar. Os gráficos são desenhados no navegador com a biblioteca d3,
+carregada do jsDelivr, como o Bootstrap.
+
 ### 5.12 Meus Treinos: 100 Dardos
 
 Cem dardos num número só, normalmente 20, 19 ou 16 (outros podem ser escolhidos). Cada
@@ -681,6 +688,10 @@ dardos na seção, a **média de 3 dardos** (pontos ÷ dardos × 3, inclusive os
 vizinhos) e os pontos de cada mão. O resumo por número só soma treinos completos, de 100
 dardos, e separa para qual vizinho o atleta erra mais. No computador também dá para
 lançar pelo teclado: T, D e S no número, A e F para o simples dos vizinhos, X para fora.
+
+Abaixo do resumo ficam três gráficos do número escolhido: a evolução da média de 3
+dardos treino a treino (com a média dos últimos 5), onde caem os dardos (triplo, duplo e
+simples no número, cada vizinho e fora) e quantas mãos tiveram 0, 1, 2 ou 3 triplos.
 
 ---
 

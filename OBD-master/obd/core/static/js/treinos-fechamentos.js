@@ -313,6 +313,63 @@
     }));
   }
 
+  // ---------- estatísticas ----------
+  const G = window.TreinosGraficos;
+  const pct0 = (v) => nf({ style: 'percent', maximumFractionDigits: 0 }).format(v);
+  const dec = (v, d = 2) => (v == null || isNaN(v) ? '—' : nf({ minimumFractionDigits: d, maximumFractionDigits: d }).format(v));
+  const media = (lista, f) => (lista.length ? lista.reduce((s, x) => s + f(x), 0) / lista.length : null);
+  $('#tr-st-per').addEventListener('change', () => renderStats());
+  function periodo() {
+    const p = $('#tr-st-per').value;
+    let ts = treinos.filter((t) => t.tentativas.length);
+    if (p === 't10') ts = ts.slice(-10);
+    else if (+p > 0) { const d = new Date(); d.setDate(d.getDate() - +p); const lim = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; ts = ts.filter((t) => t.data >= lim); }
+    return ts;
+  }
+  function calc(ts) {
+    const tent = ts.flatMap((t) => t.tentativas);
+    const ok = tent.filter((a) => a.resultado === 'ok');
+    const porValor = VALORES.map((v) => {
+      const a = tent.filter((x) => x.valor === v), o = a.filter((x) => x.resultado === 'ok');
+      return { valor: v, tentativas: a.length, fechamentos: o.length, pct: a.length ? o.length / a.length : null, media: media(o, (x) => x.maos) };
+    });
+    const porTreino = ts.map((t) => { const o = t.tentativas.filter((x) => x.resultado === 'ok').length; return { id: t.id, tentativas: t.tentativas.length, fechamentos: o, taxa: t.tentativas.length ? o / t.tentativas.length : null }; });
+    const dist = [1, 2, 3, 4, 5].map((m) => ({ maos: m, n: ok.filter((x) => x.maos === m).length }));
+    return { tent, ok, porValor, porTreino, dist, taxa: tent.length ? ok.length / tent.length : null, media: media(ok, (x) => x.maos), desde: ts.length ? ts[0].data : null };
+  }
+  function renderStats() {
+    const ts = periodo(), c = calc(ts), ger = calc(treinos.filter((t) => t.tentativas.length));
+    const p = $('#tr-st-per').value;
+    $('#fs-taxa').textContent = pct(c.taxa);
+    const s = $('#fs-taxa-s');
+    if (p !== '0' && c.taxa != null && ger.taxa != null) {
+      const dif = c.taxa - ger.taxa;
+      s.textContent = `${dif >= 0 ? '+' : '−'}${dec(Math.abs(dif) * 100, 1)} p.p. vs. geral`;
+      s.style.color = dif >= 0 ? 'var(--tr-green)' : 'var(--tr-red)';
+    } else { s.textContent = ''; s.style.color = ''; }
+    $('#fs-tent').textContent = int(c.tent.length);
+    $('#fs-fech').textContent = int(c.ok.length);
+    $('#fs-trei').textContent = int(ts.length);
+    $('#fs-maos').textContent = dec(c.media);
+    $('#fs-desde').textContent = c.desde ? dataBR(c.desde) : '—';
+    const val = c.porValor.filter((d) => d.tentativas);
+    const top3 = [...val].sort((a, b) => a.pct - b.pct || a.valor - b.valor).slice(0, 3).map((d) => d.valor);
+    $('#fs-top3').textContent = top3.length ? ` (${top3.join(', ')})` : '';
+    if (!G) return;
+    const msg = 'Sem tentativas neste período.';
+    G.barras($('#fs-g-pct'), val, { x: 'valor', y: 'pct', yMax: 1, fmtY: pct0, ref: c.taxa, vazio: msg, cor: (d) => (top3.includes(d.valor) ? 'var(--tr-red)' : 'var(--tr-green)'), titulo: (d) => `Valor ${d.valor}`, linhas: (d) => [`Fechamento: ${pct(d.pct)}`, `${d.fechamentos} de ${d.tentativas} tentativas`] });
+    G.linha($('#fs-g-evol'), c.porTreino.filter((d) => d.taxa != null).map((d) => ({ ...d, t: idDate(d.id), v: d.taxa })), { dominio: [0, 1], fmtY: pct0, vazio: msg, titulo: (d) => idLabel(d.id), linhas: (d) => [`Taxa: ${pct(d.v)} (${d.fechamentos} de ${d.tentativas})`, `Média dos últimos 5: ${pct(d.mm)}`] });
+    G.barras($('#fs-g-maos'), val.filter((d) => d.media != null), { x: 'valor', y: 'media', yMax: 5, fmtY: (v) => dec(v, 0), vazio: msg, titulo: (d) => `Valor ${d.valor}`, linhas: (d) => [`Média: ${dec(d.media)} mãos`] });
+    G.barras($('#fs-g-tent'), c.porTreino, { x: 'id', y: 'tentativas', fmtY: int, vazio: msg, larguraRotulo: 52, fmtX: (id) => { const d = idDate(id); return d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}` : id; }, titulo: (d) => idLabel(d.id), linhas: (d) => [`${d.tentativas} tentativas`, `${d.fechamentos} fechamentos`] });
+    const tot = c.dist.reduce((a, d) => a + d.n, 0) || 1;
+    G.barras($('#fs-g-dist'), c.ok.length ? c.dist : [], { x: 'maos', y: 'n', fmtY: int, vazio: msg, fmtX: (m) => `${m} ${m === 1 ? 'mão' : 'mãos'}`, titulo: (d) => `${d.maos} ${d.maos === 1 ? 'mão' : 'mãos'}`, linhas: (d) => [`${int(d.n)} fechamentos (${pct(d.n / tot)})`] });
+    $('#fs-tab tbody').replaceChildren(...[...val].sort((a, b) => b.pct - a.pct || a.valor - b.valor).map((d) => {
+      const tr = document.createElement('tr');
+      tr.append(el('td', '', String(d.valor)), el('td', '', int(d.tentativas)), el('td', '', int(d.fechamentos)), el('td', '', pct(d.pct)), el('td', '', dec(d.media)));
+      return tr;
+    }));
+  }
+
   // ---------- resumo do topo ----------
   function renderLede() {
     const ts = treinos.filter((t) => t.tentativas.length);
@@ -331,10 +388,15 @@
     app.querySelectorAll('.tr-tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === aba)));
     $('#tr-treino').hidden = aba !== 'treino';
     $('#tr-registro').hidden = aba !== 'registro';
+    $('#tr-estat').hidden = aba !== 'estatisticas';
     renderLede();
     if (aba === 'treino') { renderSelect(); renderSheet(); }
     if (aba === 'registro') renderRegistro();
+    if (aba === 'estatisticas') renderStats();
   }
+  window.treinosRedesenharFechamentos = () => { if (aba === 'estatisticas' && !$('#tr-fech').hidden) renderStats(); };
+  let rzT, rzW = window.innerWidth;
+  window.addEventListener('resize', () => { if (window.innerWidth === rzW) return; rzW = window.innerWidth; clearTimeout(rzT); rzT = setTimeout(() => { if (aba === 'estatisticas') renderStats(); }, 200); });
 
   // Avisa antes de fechar a página com algo ainda sendo enviado.
   window.addEventListener('beforeunload', (e) => { if (pending) { e.preventDefault(); e.returnValue = ''; } });
