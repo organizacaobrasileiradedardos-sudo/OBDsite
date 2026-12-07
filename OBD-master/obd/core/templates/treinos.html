@@ -12,9 +12,16 @@
 
   <header class="tr-head">
     <div class="tr-eyebrow">Meus Treinos</div>
-    <h1 class="tr-h1">Fechamentos 121–130</h1>
-    <p class="tr-lede" id="tr-lede">Carregando seus treinos…</p>
+    <h1 class="tr-h1" id="tr-h1">Fechamentos 121–130</h1>
   </header>
+
+  <nav class="tr-tipos" aria-label="Tipo de treino">
+    <button type="button" class="tr-tipo" data-tipo="fechamentos" aria-pressed="true">Fechamentos 121–130</button>
+    <button type="button" class="tr-tipo" data-tipo="cem" aria-pressed="false">100 Dardos</button>
+  </nav>
+
+  <div id="tr-fech" class="tr-bloco">
+  <p class="tr-lede" id="tr-lede">Carregando seus treinos…</p>
 
   <nav class="tr-tabs" role="tablist" aria-label="Seções">
     <button class="tr-tab" type="button" role="tab" id="tr-tab-treino" data-tab="treino" aria-selected="true">Treino</button>
@@ -70,6 +77,57 @@
       </div>
     </div>
   </section>
+  </div>
+
+  <!-- 100 DARDOS -->
+  <div id="tr-cem" class="tr-bloco" hidden>
+    <p class="tr-lede">Cem dardos num número só, um toque por dardo. Mostra quantos caem na seção e a média de 3 dardos.</p>
+    <div class="tr-card">
+      <div class="tr-bar">
+        <span class="tr-meta">Número</span>
+        <div class="tr-alvos" id="cem-alvos" role="group" aria-label="Número do treino"></div>
+        <select id="cem-outro" class="tr-select tr-auto" aria-label="Outro número"></select>
+        <button class="tr-btn tr-primary tr-dir" type="button" id="cem-novo">Novo treino</button>
+      </div>
+    </div>
+    <div class="tr-card">
+      <div class="tr-status"><div><h2 class="tr-h2" id="cem-tit">—</h2><div class="tr-meta" id="cem-meta">—</div></div><span class="tr-chip" id="cem-chip">—</span></div>
+      <div class="tr-placar">
+        <div><div class="tr-pk">Dardos</div><div class="tr-pv" id="cem-dardos">—</div></div>
+        <div><div class="tr-pk">Na seção</div><div class="tr-pv" id="cem-sec">—</div><div class="tr-ps" id="cem-sec-s"></div></div>
+        <div><div class="tr-pk">Média 3 dardos</div><div class="tr-pv" id="cem-media">—</div></div>
+        <div><div class="tr-pk">Pontos</div><div class="tr-pv" id="cem-pts">—</div><div class="tr-ps" id="cem-tds"></div></div>
+      </div>
+      <div class="tr-mao-atual"><span class="tr-mao-lab" id="cem-mao-lab">Mão —</span><span id="cem-chips"></span><span class="tr-mao-pts" id="cem-mao-pts"></span></div>
+      <div class="tr-botoes" id="cem-botoes"></div>
+      <div class="tr-foot"><span class="tr-meta" id="cem-salvo">Um toque por dardo. Os botões vermelhos marcam o dardo que caiu no vizinho.</span><button class="tr-btn tr-warn" type="button" id="cem-desf">Desfazer último dardo</button></div>
+      <div class="tr-maos-grid" id="cem-maos" aria-label="Pontos de cada mão"></div>
+    </div>
+    <div class="tr-card">
+      <div class="tr-bar tr-mb">
+        <h2 class="tr-h2 tr-grow">Resumo por número</h2>
+        <select id="cem-st-alvo" class="tr-select tr-auto" aria-label="Número"></select>
+        <select id="cem-st-per" class="tr-select tr-auto" aria-label="Período"><option value="0">Desde o início</option><option value="30">Últimos 30 dias</option><option value="t10">Últimos 10 treinos</option></select>
+      </div>
+      <p class="tr-note">Só treinos completos, de 100 dardos.</p>
+      <div class="tr-tiles">
+        <div class="tr-tile"><div class="tr-pk">Média 3 dardos</div><div class="tr-tv" id="cs-media">—</div><div class="tr-ps" id="cs-media-s"></div></div>
+        <div class="tr-tile"><div class="tr-pk">Na seção</div><div class="tr-tv" id="cs-sec">—</div></div>
+        <div class="tr-tile"><div class="tr-pk">Triplos</div><div class="tr-tv" id="cs-t">—</div></div>
+        <div class="tr-tile"><div class="tr-pk">Duplos</div><div class="tr-tv" id="cs-d">—</div></div>
+        <div class="tr-tile"><div class="tr-pk">Melhor mão</div><div class="tr-tv" id="cs-best">—</div></div>
+        <div class="tr-tile"><div class="tr-pk">Treinos</div><div class="tr-tv" id="cs-n">—</div></div>
+      </div>
+      <p class="tr-note" id="cs-viz"></p>
+    </div>
+    <div class="tr-card">
+      <h2 class="tr-h2">Histórico</h2>
+      <p class="tr-note">Todos os treinos de 100 dardos, do mais recente.</p>
+      <div class="tr-scroll">
+        <table class="tr-table" id="cs-tab"><thead><tr><th>Data</th><th>Nº</th><th>Dardos</th><th>Na seção</th><th>T</th><th>D</th><th>S</th><th>Vizinhos</th><th>Fora</th><th>Média 3d</th><th>Pontos</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </div>
 
   <div class="tr-toast" id="tr-toast" role="status" aria-live="polite" hidden></div>
   <div class="tr-kp" id="tr-kp" hidden aria-label="Teclado de pontos">
@@ -85,5 +143,7 @@
 {% endblock %}
 {% block jslib %}
 {{ sessoes_fechamentos|json_script:"tr-dados-fechamentos" }}
+{{ sessoes_cem|json_script:"tr-dados-cem" }}
 <script src="{% static 'js/treinos-fechamentos.js' %}"></script>
+<script src="{% static 'js/treinos-cem.js' %}"></script>
 {% endblock %}

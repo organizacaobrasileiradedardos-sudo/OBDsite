@@ -133,8 +133,9 @@ exclusivo para usuários logados. Crie seu login ou faça o login"*. Ver seção
 A área do jogador tem hoje apenas essas telas. Inscrição em liga, histórico de partidas e
 geração de relatório saíram junto com o módulo legado (seção 8).
 
-**Meus Treinos** (item do menu lateral) é onde o atleta lança os próprios treinos. Por
-enquanto há um tipo, *Fechamentos 121–130*; as regras estão na seção 5.11. Cada atleta só vê
+**Meus Treinos** (item do menu lateral) é onde o atleta lança os próprios treinos. Há
+dois tipos de treino, *Fechamentos 121–130* e *100 Dardos*, escolhidos no topo da tela; as
+regras estão nas seções 5.11 e 5.12. Cada atleta só vê
 e só grava os treinos dele: o dono da sessão vem sempre do login, nunca do que o navegador
 manda.
 
@@ -244,10 +245,10 @@ dos Campeões (ver 5.7).
 | Campo | Observação |
 |---|---|
 | `jogador` | `User` dono do treino (`CASCADE`) |
-| `tipo` | `fechamentos` (Fechamentos 121–130) ou `cem` (100 Dardos, ainda sem tela) |
+| `tipo` | `fechamentos` (Fechamentos 121–130) ou `cem` (100 Dardos) |
 | `codigo` | Número do treino mostrado na tela, no formato `20261207_153045` (data e hora em que começou). Único por jogador e tipo |
 | `data` | Dia do treino |
-| `dados` | O treino inteiro em JSON, no formato que a tela usa: tentativas, mãos em andamento e estouros |
+| `dados` | O treino inteiro em JSON, no formato que a tela usa: tentativas, mãos em andamento e estouros (Fechamentos); número, vizinhos e a lista de dardos (100 Dardos) |
 | `origem` | `site` para os lançados aqui; outro valor para os importados |
 
 O treino fica num campo JSON, e não espalhado em tabelas, porque a tela salva e recarrega
@@ -659,6 +660,27 @@ No celular a tela usa um teclado próprio, que aparece logo abaixo da linha que 
 lançada, e só grava o número no **OK**. O teclado numérico do iPhone não tem botão de
 confirmar perto dos números, e um teclado preso ao rodapé da tela ficava encoberto pela
 barra do Safari.
+
+### 5.12 Meus Treinos: 100 Dardos
+
+Cem dardos num número só, normalmente 20, 19 ou 16 (outros podem ser escolhidos). Cada
+dardo é um toque num botão:
+
+| Botão | Pontos | Conta como "na seção"? |
+|---|---|---|
+| Triplo, duplo ou simples **no número** | 3×, 2× ou 1× o número | Sim |
+| Triplo, duplo ou simples **num vizinho** | 3×, 2× ou 1× o vizinho | Não |
+| **Fora** (qualquer outro lugar) | 0 | Não |
+
+Os vizinhos são os dois números ao lado no alvo: 5 e 1 para o 20, 7 e 3 para o 19, 8 e 7
+para o 16. Eles aparecem na ordem em que se vê o alvo, por isso a tela troca a ordem
+para os números da metade de baixo.
+
+A cada 3 dardos fecha uma mão; 100 dardos são 33 mãos e mais 1 dardo. A tela mostra os
+dardos na seção, a **média de 3 dardos** (pontos ÷ dardos × 3, inclusive os pontos dos
+vizinhos) e os pontos de cada mão. O resumo por número só soma treinos completos, de 100
+dardos, e separa para qual vizinho o atleta erra mais. No computador também dá para
+lançar pelo teclado: T, D e S no número, A e F para o simples dos vizinhos, X para fora.
 
 ---
 

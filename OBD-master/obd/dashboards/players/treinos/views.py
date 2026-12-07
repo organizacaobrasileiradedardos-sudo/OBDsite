@@ -31,6 +31,7 @@ def _sessoes_do_jogador(user, tipo):
 def meus_treinos(request):
     return render(request, 'treinos.html', {
         'sessoes_fechamentos': _sessoes_do_jogador(request.user, 'fechamentos'),
+        'sessoes_cem': _sessoes_do_jogador(request.user, 'cem'),
     })
 
 
