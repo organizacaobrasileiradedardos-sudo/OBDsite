@@ -559,6 +559,7 @@
             <tr><td><code>…/player/profile/view/</code></td><td><code>config</code></td><td><code>profile_view.html</code></td></tr>
             <tr><td><code>/dashboard/treinos/</code></td><td><code>meus_treinos</code></td><td><code>treinos.html</code></td></tr>
             <tr><td><code>/dashboard/treinos/salvar/</code></td><td><code>salvar</code></td><td>— (a tela grava cada mão por aqui)</td></tr>
+            <tr><td><code>/dashboard/treinos/importar/</code></td><td><code>importar</code></td><td>— (recebe um arquivo de histórico; ver 5.13)</td></tr>
           </tbody>
         </table>
       </div>
@@ -708,7 +709,7 @@
             <tr><td><code>codigo</code></td><td>Número do treino mostrado na tela, no formato <code>20261207_153045</code> (data e hora em que começou). Único por jogador e tipo</td></tr>
             <tr><td><code>data</code></td><td>Dia do treino</td></tr>
             <tr><td><code>dados</code></td><td>O treino inteiro em JSON, no formato que a tela usa: tentativas, mãos em andamento e estouros (Fechamentos); número, vizinhos e a lista de dardos (100 Dardos)</td></tr>
-            <tr><td><code>origem</code></td><td><code>site</code> para os lançados aqui; outro valor para os importados</td></tr>
+            <tr><td><code>origem</code></td><td><code>site</code> para os lançados aqui; <code>importado</code> para os que vieram de um arquivo de histórico (ver 5.13)</td></tr>
           </tbody>
         </table>
       </div>
@@ -1205,6 +1206,34 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
       <p>Abaixo do resumo ficam três gráficos do número escolhido: a evolução da média de 3 dardos
         treino a treino (com a média dos últimos 5), onde caem os dardos (triplo, duplo e simples no
         número, cada vizinho e fora) e quantas mãos tiveram 0, 1, 2 ou 3 triplos.</p>
+
+      <h3><span class="n">5.13</span>Meus Treinos: importar histórico</h3>
+
+      <p>No fim da página Meus Treinos há o quadro <strong>Importar histórico de treinos</strong>. O
+        atleta escolhe um arquivo <code>.json</code> e o site cria na conta dele os treinos que vierem no
+        arquivo. Foi feito para trazer o histórico do app de treino que o Guilherme usava no Claude
+        antes do site.</p>
+
+      <p>O arquivo tem o formato <code>{"formato": "obd-meus-treinos", "fechamentos": [...], "cem": [...]}</code>,
+        com cada treino nos mesmos campos que a tela usa (<code>id</code>, <code>data</code>, tentativas
+        ou dardos).</p>
+      <ul>
+        <li><strong>Nunca apaga nem substitui nada.</strong> Treino com o mesmo número que já existe na
+          conta fica como está e é contado como “já estava aqui”. Por isso importar o mesmo arquivo duas
+          vezes não duplica nada.</li>
+        <li>Treino com formato errado (valor fora de 121–130, dardo desconhecido, data inválida) é
+          ignorado e contado à parte; os outros entram normalmente.</li>
+        <li>Os treinos importados ficam com <code>origem = importado</code> e aparecem na tela como
+          “importado”. Os que vieram da antiga planilha não têm os pontos mão a mão, porque a planilha
+          não guardava esse detalhe; a tela mostra “Fechou em N mãos”.</li>
+      </ul>
+
+      <div class="nota">
+        <span class="tarja-rot">Privacidade</span>
+        <p><strong>O arquivo de histórico não vai para o repositório.</strong> O GitHub do site é
+          público, e o histórico é dado pessoal do atleta. Ele é enviado só pela tela, por quem está
+          logado.</p>
+      </div>
     </section>
 
     <!-- ============ 6 ============ -->

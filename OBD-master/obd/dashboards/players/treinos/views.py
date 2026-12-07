@@ -3,6 +3,7 @@ import re
 from datetime import date
 
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_POST
@@ -75,3 +76,92 @@ def salvar(request):
         defaults={'data': dia, 'dados': dados},
     )
     return JsonResponse({'ok': True})
+
+
+# ---------------------------------------------------------------------------
+# Importação de histórico
+# ---------------------------------------------------------------------------
+# O atleta envia um arquivo .json com treinos feitos em outro lugar (o app de treino que
+# o Guilherme usava no Claude, por exemplo). Formato:
+#   {"formato": "obd-meus-treinos", "fechamentos": [sessão, ...], "cem": [sessão, ...]}
+# Cada sessão tem os mesmos campos que a tela usa. Treino que já existe (mesmo número)
+# é mantido como está: a importação nunca apaga nem substitui o que já foi lançado aqui.
+
+TAMANHO_MAXIMO_IMPORTACAO = 5_000_000
+CODIGOS_DARDO = {'T', 'D', 'S', 'L', 'LD', 'LT', 'R', 'RD', 'RT', 'F'}
+
+
+def _inteiro(valor, minimo, maximo):
+    return isinstance(valor, int) and not isinstance(valor, bool) and minimo <= valor <= maximo
+
+
+def _dados_validos(tipo, sessao):
+    """Devolve o `dados` a gravar, ou None se a sessão não tiver o formato esperado."""
+    if tipo == 'fechamentos':
+        tentativas = sessao.get('tentativas')
+        if not isinstance(tentativas, list) or len(tentativas) > 1000:
+            return None
+        for t in tentativas:
+            if not isinstance(t, dict) or not _inteiro(t.get('valor'), 121, 130) \
+                    or not _inteiro(t.get('maos'), 1, 5) or t.get('resultado') not in ('ok', 'x'):
+                return None
+        return {
+            'criadoEm': sessao.get('criadoEm'),
+            'tentativas': tentativas,
+            'andamento': sessao.get('andamento') if isinstance(sessao.get('andamento'), dict) else {},
+            'estouros': sessao.get('estouros') if isinstance(sessao.get('estouros'), dict) else {},
+        }
+    dardos = sessao.get('dardos')
+    if not _inteiro(sessao.get('alvo'), 1, 20) or not isinstance(dardos, list) or len(dardos) > 100 \
+            or any(d not in CODIGOS_DARDO for d in dardos):
+        return None
+    viz = sessao.get('viz')
+    return {
+        'criadoEm': sessao.get('criadoEm'),
+        'alvo': sessao['alvo'],
+        'viz': viz if isinstance(viz, dict) else None,
+        'dardos': dardos,
+    }
+
+
+@login_required
+@require_POST
+def importar(request):
+    """Importa um arquivo de histórico para a conta do jogador logado."""
+    if len(request.body) > TAMANHO_MAXIMO_IMPORTACAO:
+        return _erro('Arquivo grande demais.', 413)
+    try:
+        corpo = json.loads(request.body)
+    except ValueError:
+        return _erro('O arquivo não é um histórico de treinos válido.')
+    if not isinstance(corpo, dict) or corpo.get('formato') != 'obd-meus-treinos':
+        return _erro('O arquivo não é um histórico de treinos válido.')
+
+    criados = existentes = invalidos = 0
+    with transaction.atomic():
+        for tipo in ('fechamentos', 'cem'):
+            sessoes = corpo.get(tipo) or []
+            if not isinstance(sessoes, list):
+                return _erro('O arquivo não é um histórico de treinos válido.')
+            for sessao in sessoes:
+                if not isinstance(sessao, dict):
+                    invalidos += 1
+                    continue
+                codigo = sessao.get('id')
+                dados = _dados_validos(tipo, sessao)
+                try:
+                    dia = date.fromisoformat(str(sessao.get('data', ''))[:10])
+                except ValueError:
+                    dia = None
+                if not isinstance(codigo, str) or not CODIGO_VALIDO.match(codigo) or dados is None or dia is None:
+                    invalidos += 1
+                    continue
+                _, criado = SessaoTreino.objects.get_or_create(
+                    jogador=request.user, tipo=tipo, codigo=codigo,
+                    defaults={'data': dia, 'dados': dados, 'origem': 'importado'},
+                )
+                if criado:
+                    criados += 1
+                else:
+                    existentes += 1
+    return JsonResponse({'ok': True, 'criados': criados, 'existentes': existentes, 'invalidos': invalidos})

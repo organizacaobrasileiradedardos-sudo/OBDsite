@@ -8,7 +8,7 @@
 {% block title %} Meus Treinos {% endblock %}
 {% block page %}Meus Treinos{% endblock %}
 {% block content %}
-<div id="tr-app" data-salvar="{% url 'treinos:salvar' %}" data-csrf="{{ csrf_token }}">
+<div id="tr-app" data-salvar="{% url 'treinos:salvar' %}" data-importar="{% url 'treinos:importar' %}" data-csrf="{{ csrf_token }}">
 
   <header class="tr-head">
     <div class="tr-eyebrow">Meus Treinos</div>
@@ -162,6 +162,16 @@
     </div>
   </div>
 
+  <details class="tr-card tr-importar" id="tr-importar">
+    <summary>Importar histórico de treinos</summary>
+    <p class="tr-note">Traga treinos feitos em outro app. Escolha o arquivo <strong>.json</strong> do histórico e toque em Importar. Treinos que já estão aqui não são alterados nem duplicados.</p>
+    <div class="tr-bar">
+      <input type="file" id="tr-imp-arq" accept=".json,application/json" class="tr-grow">
+      <button class="tr-btn tr-primary" type="button" id="tr-imp-btn">Importar</button>
+    </div>
+    <p class="tr-note" id="tr-imp-res" role="status"></p>
+  </details>
+
   <div class="tr-toast" id="tr-toast" role="status" aria-live="polite" hidden></div>
   <div class="tr-kp" id="tr-kp" hidden aria-label="Teclado de pontos">
     <div class="tr-kp-info"><span class="tr-kp-a" id="tr-kp-alvo">—</span><span class="tr-kp-v" id="tr-kp-val">—</span></div>
@@ -181,4 +191,5 @@
 <script src="{% static 'js/treinos-graficos.js' %}"></script>
 <script src="{% static 'js/treinos-fechamentos.js' %}"></script>
 <script src="{% static 'js/treinos-cem.js' %}"></script>
+<script src="{% static 'js/treinos-importar.js' %}"></script>
 {% endblock %}
