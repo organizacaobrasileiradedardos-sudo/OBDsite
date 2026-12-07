@@ -1,0 +1,89 @@
+{% extends 'baseuser.html' %}
+{% load static %}
+{% block csslib %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{% static 'css/treinos.css' %}">
+{% endblock %}
+{% block title %} Meus Treinos {% endblock %}
+{% block page %}Meus Treinos{% endblock %}
+{% block content %}
+<div id="tr-app" data-salvar="{% url 'treinos:salvar' %}" data-csrf="{{ csrf_token }}">
+
+  <header class="tr-head">
+    <div class="tr-eyebrow">Meus Treinos</div>
+    <h1 class="tr-h1">Fechamentos 121–130</h1>
+    <p class="tr-lede" id="tr-lede">Carregando seus treinos…</p>
+  </header>
+
+  <nav class="tr-tabs" role="tablist" aria-label="Seções">
+    <button class="tr-tab" type="button" role="tab" id="tr-tab-treino" data-tab="treino" aria-selected="true">Treino</button>
+    <button class="tr-tab" type="button" role="tab" id="tr-tab-registro" data-tab="registro" aria-selected="false">Registro</button>
+  </nav>
+
+  <!-- TREINO -->
+  <section class="tr-page" id="tr-treino">
+    <div class="tr-card">
+      <div class="tr-bar">
+        <div class="tr-grow"><select id="tr-sel" class="tr-select" aria-label="Escolher treino"><option>Carregando…</option></select></div>
+        <button class="tr-btn tr-primary" type="button" id="tr-novo">Novo treino</button>
+      </div>
+    </div>
+    <div class="tr-card">
+      <div class="tr-status">
+        <div><h2 class="tr-h2" id="tr-titulo">Treino</h2><div class="tr-meta" id="tr-meta">—</div></div>
+        <span class="tr-chip" id="tr-chip">—</span>
+      </div>
+      <p class="tr-note" id="tr-ajuda">Digite os pontos de cada mão (3 dardos) no campo pequeno; o número grande embaixo é quanto resta. Restou zero: fechou ✅. Estourou (passou do que restava ou deixou 1): a mão vale 0 e você segue para a próxima. Cinco mãos sem fechar: registra ❌ e a linha volta para você tentar de novo.</p>
+      <div class="tr-sheet-head" aria-hidden="true"><span class="tr-esq">Valor</span><span>Mão 1</span><span>Mão 2</span><span>Mão 3</span><span>Mão 4</span><span>Mão 5</span><span></span></div>
+      <div class="tr-sheet" id="tr-sheet"><div class="tr-empty">Seus treinos aparecem aqui. Para começar um, toque em Novo treino.</div></div>
+      <div class="tr-foot">
+        <span class="tr-meta" id="tr-salvo"></span>
+        <button class="tr-btn tr-warn" type="button" id="tr-desfazer" disabled>Desfazer última tentativa</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGISTRO -->
+  <section class="tr-page" id="tr-registro" hidden>
+    <div class="tr-card">
+      <h2 class="tr-h2">Registro de tentativas</h2>
+      <p class="tr-note" id="tr-reg-cont">—</p>
+      <div class="tr-bar tr-mb">
+        <input class="tr-grow tr-input" id="tr-reg-busca" type="search" placeholder="Buscar data, valor ou treino" aria-label="Buscar">
+        <select id="tr-reg-res" class="tr-select tr-auto" aria-label="Resultado">
+          <option value="">Todos</option><option value="ok">✅ Fechou</option><option value="x">❌ Não fechou</option>
+        </select>
+      </div>
+      <div class="tr-scroll">
+        <table class="tr-table" id="tr-reg-tab">
+          <thead><tr>
+            <th><button type="button" data-sort="ord">Data</button></th>
+            <th><button type="button" data-sort="valor">Valor</button></th>
+            <th><button type="button" data-sort="maos">Mãos</button></th>
+            <th>Pontos por mão</th>
+            <th class="tr-c"><button type="button" data-sort="resultado">Resultado</button></th>
+            <th><button type="button" data-sort="treino">Treino nº</button></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="tr-toast" id="tr-toast" role="status" aria-live="polite" hidden></div>
+  <div class="tr-kp" id="tr-kp" hidden aria-label="Teclado de pontos">
+    <div class="tr-kp-info"><span class="tr-kp-a" id="tr-kp-alvo">—</span><span class="tr-kp-v" id="tr-kp-val">—</span></div>
+    <div class="tr-kp-grid">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" class="tr-del" data-k="del" aria-label="Apagar">⌫</button><button type="button" data-k="0">0</button><button type="button" class="tr-ok" data-k="ok">OK</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block jslib %}
+{{ sessoes_fechamentos|json_script:"tr-dados-fechamentos" }}
+<script src="{% static 'js/treinos-fechamentos.js' %}"></script>
+{% endblock %}

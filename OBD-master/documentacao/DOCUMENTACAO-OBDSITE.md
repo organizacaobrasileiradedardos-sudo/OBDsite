@@ -2,7 +2,7 @@
 
 **Organização Brasileira de Dardos — obdardos.com.br**
 
-Última revisão: 11 de novembro de 2026.
+Última revisão: 7 de dezembro de 2026.
 
 Este documento descreve como o site funciona por dentro: quais telas existem, o que
 cada uma faz, de onde vêm os números que elas mostram e quais regras de negócio estão
@@ -78,7 +78,8 @@ obd/
 │   └── players/                       área do jogador
 │       ├── views.py                   login, senha, painel
 │       ├── profiles/                  Profile (`nakka`) e ApelidoN01
-│       └── stats/
+│       ├── stats/
+│       └── treinos/                   Meus Treinos (SessaoTreino)
 ├── subscriptions/                     cadastro de novo usuário
 └── updates/
 ```
@@ -126,9 +127,16 @@ exclusivo para usuários logados. Crie seu login ou faça o login"*. Ver seção
 | `.../login/recovery/password/confirm/<uidb64>/<token>` | `password_reset_confirm` | `password_reset_confirm.html` |
 | `/dashboard/players/dashboard/player/` | `dashboard` | `dashuser.html` |
 | `/dashboard/profiles/dashboard/player/profile/view/` | `profiles.config` | `profile_view.html` |
+| `/dashboard/treinos/` | `treinos.meus_treinos` | `treinos.html` |
+| `/dashboard/treinos/salvar/` | `treinos.salvar` | — (a tela grava cada mão por aqui) |
 
 A área do jogador tem hoje apenas essas telas. Inscrição em liga, histórico de partidas e
 geração de relatório saíram junto com o módulo legado (seção 8).
+
+**Meus Treinos** (item do menu lateral) é onde o atleta lança os próprios treinos. Por
+enquanto há um tipo, *Fechamentos 121–130*; as regras estão na seção 5.11. Cada atleta só vê
+e só grava os treinos dele: o dono da sessão vem sempre do login, nunca do que o navegador
+manda.
 
 ### 3.4 Área do administrador
 
@@ -231,6 +239,20 @@ dos Campeões (ver 5.7).
 | `is_verified` | `False` = cadastro provisório criado por robô/importação, ainda não reivindicado |
 | `photo` | Foto do jogador |
 
+**`SessaoTreino`** (app `treinos`) — um treino de um jogador em Meus Treinos.
+
+| Campo | Observação |
+|---|---|
+| `jogador` | `User` dono do treino (`CASCADE`) |
+| `tipo` | `fechamentos` (Fechamentos 121–130) ou `cem` (100 Dardos, ainda sem tela) |
+| `codigo` | Número do treino mostrado na tela, no formato `20261207_153045` (data e hora em que começou). Único por jogador e tipo |
+| `data` | Dia do treino |
+| `dados` | O treino inteiro em JSON, no formato que a tela usa: tentativas, mãos em andamento e estouros |
+| `origem` | `site` para os lançados aqui; outro valor para os importados |
+
+O treino fica num campo JSON, e não espalhado em tabelas, porque a tela salva e recarrega
+a sessão inteira a cada mão. Um tipo de treino novo também não precisa de tabela nova.
+
 **`News`, `NewsImage`, `Document`, `Event`** — conteúdo editorial, alimentado pelo admin
 do Django. `News` tem três campos de endereço que é fácil confundir — `image_url`,
 `image_link` e `link` (ver 7.4).
@@ -242,7 +264,8 @@ User ──1:1── Profile  (nakka, pin, is_verified)
  │
  ├──1:N── PlayerTournamentStat ──N:1── TournamentResult
  ├──1:N── OrderOfMeritEntry     ──N:1── League
- └──1:N── NationalRankingEntry  ──N:1── League
+ ├──1:N── NationalRankingEntry  ──N:1── League
+ └──1:N── SessaoTreino           (Meus Treinos)
 
 News ──1:N── NewsImage
 ```
@@ -613,6 +636,29 @@ O que **não** duplica, e por isso é somado direto: 100+, 140+, 170+, 180s e
 `count_100_plus_finish`, porque cada jogador conta só os arremessos dele. `matches_won` e
 `legs_won` também não duplicam — toda partida e toda leg têm um só vencedor, o que os torna
 a forma mais rápida de conferir se uma contagem está dobrada.
+
+### 5.11 Meus Treinos: Fechamentos 121–130
+
+O atleta tenta zerar cada valor de 121 a 130, um por vez, com até **5 mãos** de 3 dardos.
+
+- **Fechou:** a mão deixou o restante em zero. A tentativa é registrada como ✅, com o
+  número de mãos usadas, e a tela passa para o próximo valor.
+- **Não fechou:** cinco mãos sem zerar. A tentativa é registrada como ❌ e a linha volta
+  vazia para uma nova tentativa do mesmo valor. É a regra da antiga planilha do Guilherme.
+- **Estouro:** a mão que passa do que restava **ou deixa 1** vale 0, porque com saída em
+  duplo não existe fechar 1. O restante continua o da mão anterior e o jogo segue para a
+  próxima mão.
+- **Treino concluído:** os 10 valores fechados. Só o treino mais recente pode ser lançado;
+  os anteriores ficam para consulta.
+
+A tela grava a sessão inteira no servidor a cada mão lançada, uma gravação de cada vez e na
+ordem em que aconteceram. Se a conexão cair ou o login expirar, ela avisa que a última mão
+não foi salva.
+
+No celular a tela usa um teclado próprio, que aparece logo abaixo da linha que está sendo
+lançada, e só grava o número no **OK**. O teclado numérico do iPhone não tem botão de
+confirmar perto dos números, e um teclado preso ao rodapé da tela ficava encoberto pela
+barra do Safari.
 
 ---
 

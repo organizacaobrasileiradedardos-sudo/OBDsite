@@ -151,6 +151,7 @@ Description: This is the BASE template of all OBD DASHOBDRD pages. It cotains th
                                 class="bi bi-person-lines-fill"></i> Configurar Perfil</a>
                         <a href="{% url 'players:access' %}" class="list-group-item list-group-item-action"><i
                                 class="bi bi-key"></i> Atualizar Login</a>
+                        <a href="{% url 'treinos:meus_treinos' %}" class="list-group-item list-group-item-action"><i class="bi bi-bullseye"></i> Meus Treinos</a>
                         {% if user.profile.pin and user.first_name and user.last_name %}
                         <a href="{% url 'profiles:publicprofile' pin=user.profile.pin first=user.first_name last=user.last_name %}"
                                 class="list-group-item list-group-item-action"><i class="bi bi-graph-up"></i> Perfil

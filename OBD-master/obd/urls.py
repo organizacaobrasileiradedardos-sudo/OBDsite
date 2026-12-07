@@ -39,6 +39,7 @@ from obd.dashboards.administrators.enviroments import urls as enviroments_urls
 from obd.dashboards.administrators.leagues import urls as leagues_urls
 from obd.dashboards.players import urls as players_urls
 from obd.dashboards.players.profiles import urls as profiles_urls
+from obd.dashboards.players.treinos import urls as treinos_urls
 from obd.dashboards.administrators.champions import urls as champions_urls
 
 urlpatterns = [
@@ -47,6 +48,7 @@ urlpatterns = [
     path('dashboard/administrators/', include(admin_urls, namespace='administrators')),
     path('dashboard/enviroments/', include(enviroments_urls, namespace='enviroments')),
     path('dashboard/profiles/', include(profiles_urls, namespace='profiles')),
+    path('dashboard/treinos/', include(treinos_urls, namespace='treinos')),
     path('dashboard/leagues/', include(leagues_urls, namespace='league')),
     path('dashboard/champions/', include(champions_urls, namespace='champions')),
     path('subscribe/', subscribe),

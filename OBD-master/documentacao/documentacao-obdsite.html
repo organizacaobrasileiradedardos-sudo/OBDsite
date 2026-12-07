@@ -417,7 +417,7 @@
       <p class="standfirst">Como o site da Organização Brasileira de Dardos funciona: quais telas
         existem, de onde vêm os números que elas mostram e quais regras estão embutidas no código.</p>
       <div class="meta">
-        <span><b>Revisão</b> 11 · nov · 2026</span>
+        <span><b>Revisão</b> 7 · dez · 2026</span>
         <span><b>Stack</b> Django 4.2 · PostgreSQL · Railway</span>
         <span><b>Telas</b> 34 templates</span>
       </div>
@@ -499,7 +499,8 @@
 │   └── players/                       <span class="c">área do jogador</span>
 │       ├── views.py                   <span class="c">login, senha, painel</span>
 │       ├── profiles/                  <span class="c">Profile (nakka) e ApelidoN01</span>
-│       └── stats/
+│       ├── stats/
+│       └── treinos/                   <span class="c">Meus Treinos (SessaoTreino)</span>
 ├── <b>subscriptions/</b>                     <span class="c">cadastro de novo usuário</span>
 └── <b>updates/</b></div>
 
@@ -556,9 +557,16 @@
             <tr><td><code>…/recovery/password/confirm/…</code></td><td><code>password_reset_confirm</code></td><td><code>password_reset_confirm.html</code></td></tr>
             <tr><td><code>…/dashboard/player/</code></td><td><code>dashboard</code></td><td><code>dashuser.html</code></td></tr>
             <tr><td><code>…/player/profile/view/</code></td><td><code>config</code></td><td><code>profile_view.html</code></td></tr>
+            <tr><td><code>/dashboard/treinos/</code></td><td><code>meus_treinos</code></td><td><code>treinos.html</code></td></tr>
+            <tr><td><code>/dashboard/treinos/salvar/</code></td><td><code>salvar</code></td><td>— (a tela grava cada mão por aqui)</td></tr>
           </tbody>
         </table>
       </div>
+
+      <p><strong>Meus Treinos</strong> (item do menu lateral) é onde o atleta lança os próprios
+        treinos. Por enquanto há um tipo, <em>Fechamentos 121–130</em>; as regras estão na seção
+        5.11. Cada atleta só vê e só grava os treinos dele: o dono da sessão vem sempre do login,
+        nunca do que o navegador manda.</p>
 
       <h3><span class="n">3.4</span>Área do administrador</h3>
 
@@ -688,6 +696,26 @@
         </table>
       </div>
 
+      <p><strong><code>SessaoTreino</code></strong> (app <code>treinos</code>) — um treino de um
+        jogador em Meus Treinos.</p>
+
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Campo</th><th>Observação</th></tr></thead>
+          <tbody>
+            <tr><td><code>jogador</code></td><td><code>User</code> dono do treino (<code>CASCADE</code>)</td></tr>
+            <tr><td><code>tipo</code></td><td><code>fechamentos</code> (Fechamentos 121–130) ou <code>cem</code> (100 Dardos, ainda sem tela)</td></tr>
+            <tr><td><code>codigo</code></td><td>Número do treino mostrado na tela, no formato <code>20261207_153045</code> (data e hora em que começou). Único por jogador e tipo</td></tr>
+            <tr><td><code>data</code></td><td>Dia do treino</td></tr>
+            <tr><td><code>dados</code></td><td>O treino inteiro em JSON, no formato que a tela usa: tentativas, mãos em andamento e estouros</td></tr>
+            <tr><td><code>origem</code></td><td><code>site</code> para os lançados aqui; outro valor para os importados</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>O treino fica num campo JSON, e não espalhado em tabelas, porque a tela salva e recarrega
+        a sessão inteira a cada mão. Um tipo de treino novo também não precisa de tabela nova.</p>
+
       <p><strong><code>News</code>, <code>NewsImage</code>, <code>Document</code>,
         <code>Event</code></strong> — conteúdo editorial, alimentado pelo admin do Django.
         <code>News</code> tem três campos de endereço que é fácil confundir —
@@ -699,7 +727,8 @@
  │
  ├──1:N── PlayerTournamentStat ──N:1── TournamentResult
  ├──1:N── OrderOfMeritEntry     ──N:1── League
- └──1:N── NationalRankingEntry  ──N:1── League
+ ├──1:N── NationalRankingEntry  ──N:1── League
+ └──1:N── SessaoTreino           <span class="c">(Meus Treinos)</span>
 
 News ──1:N── NewsImage</div>
 
@@ -1113,6 +1142,32 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
         <code>matches_won</code> e <code>legs_won</code> também não duplicam — toda partida e toda leg
         têm um só vencedor, o que os torna a forma mais rápida de conferir se uma contagem está
         dobrada.</p>
+
+      <h3><span class="n">5.11</span>Meus Treinos: Fechamentos 121–130</h3>
+
+      <p>O atleta tenta zerar cada valor de 121 a 130, um por vez, com até <strong>5 mãos</strong>
+        de 3 dardos.</p>
+      <ul>
+        <li><strong>Fechou:</strong> a mão deixou o restante em zero. A tentativa é registrada como ✅,
+          com o número de mãos usadas, e a tela passa para o próximo valor.</li>
+        <li><strong>Não fechou:</strong> cinco mãos sem zerar. A tentativa é registrada como ❌ e a
+          linha volta vazia para uma nova tentativa do mesmo valor. É a regra da antiga planilha do
+          Guilherme.</li>
+        <li><strong>Estouro:</strong> a mão que passa do que restava <strong>ou deixa 1</strong> vale 0,
+          porque com saída em duplo não existe fechar 1. O restante continua o da mão anterior e o
+          jogo segue para a próxima mão.</li>
+        <li><strong>Treino concluído:</strong> os 10 valores fechados. Só o treino mais recente pode ser
+          lançado; os anteriores ficam para consulta.</li>
+      </ul>
+
+      <p>A tela grava a sessão inteira no servidor a cada mão lançada, uma gravação de cada vez e na
+        ordem em que aconteceram. Se a conexão cair ou o login expirar, ela avisa que a última mão
+        não foi salva.</p>
+
+      <p>No celular a tela usa um teclado próprio, que aparece logo abaixo da linha que está sendo
+        lançada, e só grava o número no <strong>OK</strong>. O teclado numérico do iPhone não tem botão
+        de confirmar perto dos números, e um teclado preso ao rodapé da tela ficava encoberto pela
+        barra do Safari.</p>
     </section>
 
     <!-- ============ 6 ============ -->
