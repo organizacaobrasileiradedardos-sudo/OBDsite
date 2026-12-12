@@ -1,7 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
-from django.utils import timezone
 from obd.core.models import TournamentResult, PlayerTournamentStat
+from obd.core.datas import hoje_na_obd
 from obd.core.tournament_categories import adivinhar_categoria
 import re
 import json
@@ -214,7 +214,6 @@ class N01TournamentScraper:
         # 3. Save Data
         defaults = {
             'name': tournament_name,
-            'date': timezone.now().date(),
         }
         if self.in_progress is not None:
             defaults['in_progress'] = self.in_progress
@@ -228,7 +227,10 @@ class N01TournamentScraper:
         else:
             tournament, created = TournamentResult.objects.update_or_create(
                 source_url=self.url,
-                defaults=defaults,
+                # A data entra só aqui, quando o torneio nasce. O N01 não informa o dia do
+                # jogo, então ela começa como o dia da captura e o administrador corrige no
+                # painel. Reescrevê-la numa recaptura apagaria essa correção.
+                defaults={**defaults, 'date': hoje_na_obd()},
             )
 
         # O tipo é sugerido só quando o torneio nasce. Numa recaptura ele não é tocado,
@@ -374,7 +376,7 @@ class N01TournamentScraper:
         # Etapa em andamento não tem campeão: o rank 1 é só quem lidera agora.
         # O registro acontece quando a etapa for marcada como finalizada.
         if champion_user and not tournament.in_progress:
-            league, division = get_or_create_league(tournament_name, timezone.now().date(), tournament.category)
+            league, division = get_or_create_league(tournament_name, tournament.date, tournament.category)
             register_champion(league, division, champion_user, p2_user=runner_up_user, p3_user=third_place_user)
         return True, f"Successfully captured {count} player stats for '{tournament_name}'"
 

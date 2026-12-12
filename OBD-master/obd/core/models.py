@@ -153,6 +153,8 @@ class TournamentResult(models.Model):
     """Model for storing N01 tournament results"""
     name = models.CharField('Nome do Torneio', max_length=200)
     source_url = models.URLField('URL da Fonte')
+    # Nasce com o dia da primeira captura e é corrigida no painel de captura. Recapturar
+    # não mexe nela.
     date = models.DateField('Data do Torneio', default=timezone.now)
     created_at = models.DateTimeField('Capturado em', auto_now_add=True)
     prize_value = models.DecimalField(

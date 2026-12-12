@@ -56,7 +56,7 @@
             <thead>
                 <tr>
                     <th scope="col">Torneio</th>
-                    <th scope="col">Data</th>
+                    <th scope="col">Data de realização</th>
                     <th scope="col">Jogadores</th>
                     <th scope="col">Capturado em</th>
                     <th scope="col">Tipo de Torneio</th>
@@ -69,7 +69,18 @@
                 {% for tournament in tournaments %}
                 <tr>
                     <td>{{ tournament.name }}</td>
-                    <td>{{ tournament.date|date:"d/m/Y" }}</td>
+                    <td>
+                        <form method="post" action="{% url 'administrators:update_tournament_date' tournament.id %}" class="d-flex gap-1">
+                            {% csrf_token %}
+                            <input type="date" name="date" value="{{ tournament.date|date:'Y-m-d' }}" required
+                                   class="form-control form-control-sm bg-secondary text-white" style="width: 140px; color-scheme: dark;"
+                                   aria-label="Data de realização de {{ tournament.name }}"
+                                   title="Dia em que o torneio aconteceu. Começa com o dia da captura, porque o N01 não informa a data. Numa etapa com divisões, vale para todas.">
+                            <button type="submit" class="btn btn-sm btn-outline-light" title="Salvar data">
+                                <i class="bi bi-check-lg"></i>
+                            </button>
+                        </form>
+                    </td>
                     <td>{{ tournament.stats.count }}</td>
                     <td>{{ tournament.created_at|date:"d/m/Y H:i" }}</td>
                     <td>
@@ -90,10 +101,12 @@
                     <td>
                         <form method="post" action="{% url 'administrators:update_tournament_prize' tournament.id %}" class="d-flex gap-1">
                             {% csrf_token %}
-                            <input type="number" step="0.01" min="0" name="prize_value" value="{{ tournament.prize_value|default_if_none:'' }}"
-                                   class="form-control form-control-sm bg-secondary text-white" style="max-width: 110px;"
-                                   placeholder="Ex: 400.00" title="Preencha apenas para torneios avulsos (ex: Tour Online). Etapas da Liga Nacional já são somadas via Order of Merit, deixe em branco aqui.">
-                            <button type="submit" class="btn btn-sm btn-outline-light" title="Salvar">
+                            {# Campo de texto, e não numérico: o numérico só aceita ponto decimal e mostrava vazio o "400,00" gravado. #}
+                            <input type="text" inputmode="decimal" name="prize_value" value="{% if tournament.prize_value is not None %}{{ tournament.prize_value|floatformat:'2g' }}{% endif %}"
+                                   class="form-control form-control-sm bg-secondary text-white" style="width: 110px;"
+                                   aria-label="Premiação de {{ tournament.name }}" autocomplete="off"
+                                   placeholder="não informada" title="Preencha apenas para torneios avulsos (ex: Tour Online). Etapas da Liga Nacional já são somadas via Order of Merit, deixe em branco aqui.">
+                            <button type="submit" class="btn btn-sm btn-outline-light" title="Salvar premiação">
                                 <i class="bi bi-check-lg"></i>
                             </button>
                         </form>

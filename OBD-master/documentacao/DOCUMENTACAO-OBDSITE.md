@@ -2,7 +2,7 @@
 
 **Organização Brasileira de Dardos — obdardos.com.br**
 
-Última revisão: 7 de dezembro de 2026.
+Última revisão: 12 de dezembro de 2026.
 
 Este documento descreve como o site funciona por dentro: quais telas existem, o que
 cada uma faz, de onde vêm os números que elas mostram e quais regras de negócio estão
@@ -149,6 +149,7 @@ manda.
 | `.../admin/scraping/` | `scraping_dashboard` | `scraping_dashboard.html` | **Captura de dados N01** |
 | `.../admin/scraping/run/` | `run_capture` | — | Executa uma captura |
 | `.../admin/scraping/prize/<id>/` | `update_tournament_prize` | — | Grava a premiação de torneio avulso |
+| `.../admin/scraping/data/<id>/` | `update_tournament_date` | — | Corrige a data de realização |
 | `.../admin/scraping/andamento/<id>/` | `update_tournament_progress` | — | Liga/desliga "em andamento" |
 | `.../admin/scraping/tipo/<id>/` | `update_tournament_category` | — | Grava o tipo do torneio |
 | `.../admin/scraping/excluir/<id>/` | `delete_tournament` | — | Apaga uma captura |
@@ -212,8 +213,8 @@ divisão é um `TournamentResult` separado. Uma etapa com 4 divisões gera 4 reg
 |---|---|
 | `name` | Ex: `3ª ETAPA LIGA NACIONAL OBD 2026 - DIVISÃO A` |
 | `source_url` | URL do N01 de onde veio |
-| `date` | **Regravado com "hoje" a cada recaptura** — não serve para ordenar |
-| `created_at` | Primeira captura; nunca muda. É o campo confiável para ordenar |
+| `date` | Data de realização. Nasce com o dia da primeira captura, corrige-se no painel, e recapturar não mexe nela (ver 7.1) |
+| `created_at` | Primeira captura; nunca muda. É o que ordena as etapas da Liga Nacional |
 | `prize_value` | Só para torneios avulsos (ver 5.2) |
 | `in_progress` | Etapa ainda em disputa (ver 5.4) |
 | `category` | Tipo do torneio, que define o bloco do Hall dos Campeões (ver 5.7) |
@@ -329,10 +330,10 @@ obd_numbers['prize_total'] = order_of_merit_prize_total + standalone_prize_total
 
 - Order of Merit pela **data da etapa** (`League.start_date`), que vem da célula B2 da
   planilha e nunca muda.
-- Premiação avulsa pela **data da primeira captura** (`created_at`), e **não** por `date`.
-  `date` é reescrito com "hoje" a cada recaptura (armadilha 9.11), e recapturar um torneio
-  do ano passado jogaria a premiação dele no ano novo. Consequência aceita: um torneio
-  jogado em 31/12 e capturado só em 1º/1 conta no ano novo.
+- Premiação avulsa pela **data de realização** (`TournamentResult.date`). Até 12/12/2026
+  era pela data da primeira captura, porque `date` mudava a cada recaptura; hoje não muda
+  mais (ver 9.11). Um torneio jogado em 31/12 e capturado em 1º/1 conta no ano certo,
+  desde que a data seja corrigida no painel.
 
 Até 11/11/2026 o número misturava os dois recortes — o Order of Merit de todos os anos com
 a premiação avulsa só do ano — e não era nem anual nem acumulado. A OBD decidiu que ele é
@@ -340,11 +341,9 @@ anual.
 
 > **O ano é contado no horário de Brasília, não no do servidor.** O servidor roda em UTC
 > (`TIME_ZONE = 'UTC'`), e pelo relógio dele o ano vira às **21h de 31 de dezembro** em
-> Brasília. `_ano_corrente()`, em `core/views.py`, converte para `America/Sao_Paulo` antes
-> de pegar o ano, e devolve o começo e o fim do ano como instantes para filtrar
-> `created_at` — um filtro por `__year` num campo de data e hora usaria o ano em UTC de
-> novo. O fuso vem do `pytz`, que traz a própria tabela e não depende do container. O
-> "Torneios Realizados em *ano*" usa o mesmo ano, então também vira à meia-noite daqui.
+> Brasília. `hoje_na_obd()`, em `core/datas.py`, converte para `America/Sao_Paulo` antes de
+> pegar o dia. O fuso vem do `pytz`, que traz a própria tabela e não depende do container.
+> O "Torneios Realizados em *ano*" usa o mesmo ano, então também vira à meia-noite daqui.
 
 **Regra operacional:** nunca preencha `prize_value` numa etapa da Liga Nacional. O valor
 dela já entra pelo Order of Merit, e preencher os dois conta em dobro. O próprio campo
@@ -361,9 +360,8 @@ melhor leg, e um banner de jogos pendentes.
 2. senão, a etapa **em andamento**, se houver;
 3. senão, a **última concluída**.
 
-**Ordenação por `created_at`, não por `date`.** Este é um detalhe que já causou confusão:
-o campo `date` é reescrito com a data de hoje a cada recaptura, então após o agendamento
-rodar todas as etapas parecem ser de hoje. `created_at` é `auto_now_add` e nunca muda.
+**Ordenação por `created_at`, não por `date`.** `created_at` é `auto_now_add` e nunca muda;
+`date` é a data de realização, que o administrador pode corrigir à mão.
 
 **Jogos pendentes** são calculados assumindo turno único, todos contra todos:
 
@@ -610,12 +608,11 @@ Aqui convivem recortes diferentes no mesmo bloco, e é o que mais engana:
 | Jogadores Cadastrados | Todos, de todos os tempos | sim, não cita ano |
 | Partidas Disputadas | Todas, de todos os tempos (soma de `matches_played` dividida por 2, porque cada jogo conta nas duas pontas) | sim, não cita ano |
 | 180s no ano | **Todos, de todos os tempos** — não há filtro de ano | **não** (ver 10) |
-| Premiação Distribuída em *ano* | Ano corrente (horário de Brasília): Order of Merit pela data da etapa + `prize_value` pela data da primeira captura (ver 5.2) | sim |
+| Premiação Distribuída em *ano* | Ano corrente (horário de Brasília): Order of Merit pela data da etapa + `prize_value` pela data de realização (ver 5.2) | sim |
 
-> **O de torneios realizados filtra o ano por `date`, que é reescrito a cada recaptura** (armadilha 9.11).
-> Recapturar um torneio antigo faz a data dele virar hoje, e ele passa a contar no ano
-> corrente. Não acontece na rotina normal — o agendamento só recaptura a etapa em
-> andamento — mas acontece se alguém colar à mão a URL de um torneio de outro ano.
+> **Os dois números do ano dependem da data de realização estar certa.** Ela nasce com o dia
+> da captura, e um torneio de dezembro capturado em janeiro conta no ano errado até alguém
+> corrigir a data no painel (ver 7.1).
 
 #### O card do campeão, e a armadilha de contar duas vezes
 
@@ -831,6 +828,18 @@ ficava vazio, e a conta nascia sem o campo que a tornaria reconhecível.
 2. Cole a URL do torneio no N01.
 3. Marque **"Etapa em andamento"** se a etapa ainda está em disputa.
 4. *Capturar Dados*.
+5. Confira a **Data de realização** na lista e corrija, se o torneio não foi hoje.
+6. Se houve premiação e o torneio é avulso, preencha **Premiação (R$)**.
+
+**Data de realização.** O N01 não informa o dia do jogo, então o torneio nasce com a data da
+captura. Salvar a data no painel corrige os dois lugares onde ela mora: o torneio (tela
+inicial, perfil dos jogadores e números do ano) e a liga (Hall dos Campeões). Numa etapa com
+divisões, corrigir uma corrige todas. Datas futuras são recusadas. **Recapturar não mexe na
+data.**
+
+**Premiação.** O campo aceita `1700`, `1.700`, `1.700,00` e `1700,00`, e mostra o valor
+gravado. Salvar o campo vazio apaga a premiação. Até 12/12/2026 ele era um campo numérico, que
+só aceita ponto decimal: aparecia vazio com o valor gravado, e `1.700` virava R$ 1,70.
 
 O robô identifica o torneio pelo **`id=` da URL**, não pelo texto da URL inteira. O N01
 serve o mesmo torneio em endereços diferentes (`comp.php` e `t_stats.html`); colar
@@ -1254,9 +1263,16 @@ que `postgres.railway.internal` resolve.
 
 ### 9.11 Datas: `date` versus `created_at`
 
-Já dito na seção 5.3, mas vale repetir porque é a armadilha mais fácil de cair:
-**`TournamentResult.date` é reescrito a cada recaptura.** Para ordenação cronológica
-confiável, use `created_at`.
+- **`date`** é a data de realização. Nasce com o dia da primeira captura e só muda quando o
+  administrador a corrige no painel de captura (ver 7.1).
+- **`created_at`** é o momento da primeira captura. Nunca muda.
+
+Até 12/12/2026, `date` era reescrito com "hoje" a cada recaptura, e nenhuma data de torneio
+era confiável. **Os torneios capturados antes disso podem ainda mostrar o dia da última
+captura**, até a data ser corrigida no painel.
+
+Consequência para a Liga Nacional: uma etapa capturada ainda em andamento guarda o dia da
+primeira captura. Ao encerrá-la, confira a data.
 
 ### 9.12 `ApelidoN01.apelido` é único, e a origem só é apagada no fim
 

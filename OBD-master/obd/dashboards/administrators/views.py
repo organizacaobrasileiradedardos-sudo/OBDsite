@@ -4,8 +4,12 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.models import User
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.db import transaction
+from django.template.defaultfilters import floatformat
+from obd.core.datas import hoje_na_obd
 from obd.core.models import TournamentResult
 from obd.core.models import PlayerTournamentStat
+from obd.core.tournament_categories import SUFIXO_DIVISAO, chave_do_evento
 from obd.core.obdlib.webscraping.n01 import N01TournamentScraper
 from obd.dashboards.administrators.leagues.models import League
 import pandas as pd 
@@ -90,6 +94,23 @@ def run_capture(request):
     return redirect('administrators:scraping_dashboard')
 
 
+def _ler_valor_em_reais(texto):
+    """Lê um valor digitado à brasileira: "1700", "1.700", "1.700,00" ou "1700,00".
+
+    Com vírgula, ela separa os centavos e os pontos são de milhar. Sem vírgula, um ponto
+    seguido de exatamente três algarismos é milhar ("1.700" já foi gravado como R$ 1,70);
+    qualquer outro é decimal ("400.00"). Levanta ValueError se não for um valor válido.
+    """
+    limpo = re.sub(r'[R$\s]', '', texto)
+    if ',' in limpo or re.fullmatch(r'\d{1,3}(\.\d{3})+', limpo):
+        if not re.fullmatch(r'(\d+|\d{1,3}(\.\d{3})+)(,\d{1,2})?', limpo):
+            raise ValueError(texto)
+        limpo = limpo.replace('.', '').replace(',', '.')
+    if not re.fullmatch(r'\d{1,8}(\.\d{1,2})?', limpo):
+        raise ValueError(texto)
+    return Decimal(limpo)
+
+
 @login_required
 @permission_required('profiles.has_admin_role', raise_exception=True)
 def update_tournament_prize(request, tournament_id):
@@ -100,13 +121,71 @@ def update_tournament_prize(request, tournament_id):
             tournament.prize_value = None
         else:
             try:
-                tournament.prize_value = Decimal(raw_value.replace(',', '.'))
-            except InvalidOperation:
-                messages.error(request, f"Valor de premiação inválido: {raw_value}")
+                tournament.prize_value = _ler_valor_em_reais(raw_value)
+            except ValueError:
+                messages.error(
+                    request,
+                    f'Valor de premiação inválido: "{raw_value}". Nada foi alterado. '
+                    'Use o formato 1.700,00.'
+                )
                 return redirect('administrators:scraping_dashboard')
         tournament.save(update_fields=['prize_value'])
-        messages.success(request, f"Premiação de \"{tournament.name}\" atualizada.")
+        if tournament.prize_value is None:
+            messages.success(request, f'"{tournament.name}" ficou sem premiação gravada.')
+        else:
+            valor = floatformat(tournament.prize_value, '2g')
+            messages.success(request, f'Premiação de "{tournament.name}" gravada: R$ {valor}.')
 
+    return redirect('administrators:scraping_dashboard')
+
+
+@login_required
+@permission_required('profiles.has_admin_role', raise_exception=True)
+def update_tournament_date(request, tournament_id):
+    """Corrige a data de realização do torneio.
+
+    O N01 não informa o dia do jogo, então o torneio nasce com a data da captura. A data mora
+    em dois lugares: no torneio (tela inicial e perfil dos jogadores) e na liga (Hall dos
+    Campeões). As divisões de uma etapa são torneios separados, mas a etapa aconteceu numa
+    data só, então mudar uma muda todas.
+    """
+    tournament = get_object_or_404(TournamentResult, id=tournament_id)
+    if request.method != 'POST':
+        return redirect('administrators:scraping_dashboard')
+
+    try:
+        nova = datetime.date.fromisoformat(request.POST.get('date', ''))
+        if nova.year < 2000:   # ano digitado pela metade ("0026")
+            raise ValueError
+    except ValueError:
+        messages.error(request, "Data de realização inválida. Nada foi alterado.")
+        return redirect('administrators:scraping_dashboard')
+    if nova > hoje_na_obd():
+        messages.error(request, f"{nova:%d/%m/%Y} ainda não chegou. Nada foi alterado.")
+        return redirect('administrators:scraping_dashboard')
+
+    torneios = [tournament]
+    if SUFIXO_DIVISAO.search(tournament.name):
+        etapa = chave_do_evento(tournament.name)
+        torneios = [t for t in TournamentResult.objects.all() if chave_do_evento(t.name) == etapa]
+
+    with transaction.atomic():
+        TournamentResult.objects.filter(pk__in=[t.pk for t in torneios]).update(date=nova)
+        for t in torneios:
+            ligas = League.objects.filter(name=t.name).update(start_date=nova, end_date=nova)
+            if not ligas and not t.in_progress and t.stats.filter(rank=1).exists():
+                messages.warning(
+                    request,
+                    f'O Hall dos Campeões pode continuar com a data antiga de "{t.name}": o nome '
+                    'do torneio mudou depois que o campeão foi registrado. Corrija a data da '
+                    'liga no admin do Django, em Ligas.'
+                )
+
+    if len(torneios) > 1:
+        messages.success(request, f'"{etapa}" agora consta como realizada em {nova:%d/%m/%Y}, '
+                                  f'nas {len(torneios)} divisões.')
+    else:
+        messages.success(request, f'"{tournament.name}" agora consta como realizado em {nova:%d/%m/%Y}.')
     return redirect('administrators:scraping_dashboard')
 
 

@@ -80,8 +80,13 @@ acesso público do banco, que foi desligado de propósito.
   dela. Por isso: **não deixe autoformatador de HTML rodar nos templates**, e depois de
   mexer em qualquer template rode `python3 ferramentas/tags_quebradas.py` na pasta
   `OBD-master`.
-- **`TournamentResult.date` é reescrito a cada recaptura.** Para ordem cronológica
-  confiável use `created_at`.
+- **`TournamentResult.date` é a data de realização e o robô nunca pode reescrevê-la numa
+  recaptura.** Ela nasce com o dia da primeira captura e o administrador corrige no painel.
+  Torneios anteriores a 12/12/2026 podem ainda ter o dia da última captura.
+- **"Hoje" e "este ano" saem de `hoje_na_obd()`**, em `core/datas.py`. O servidor roda em
+  UTC, e nele o dia vira às 21h de Brasília.
+- **Nunca ponha um `Decimal` em `<input type="number">`.** Em pt-br ele sai como `400,00`, o
+  navegador mostra o campo vazio, e salvar de novo apaga o valor.
 - **Duas folhas de estilo se atropelam** (`dartboard-theme.css` clara e `style.css`
   escura), produzindo texto escuro sobre fundo escuro. Escope as regras de CSS
   (`.card .card-title`, nunca `.card-title` solto).
