@@ -105,7 +105,7 @@
                             <input type="text" inputmode="decimal" name="prize_value" value="{% if tournament.prize_value is not None %}{{ tournament.prize_value|floatformat:'2g' }}{% endif %}"
                                    class="form-control form-control-sm bg-secondary text-white" style="width: 110px;"
                                    aria-label="Premiação de {{ tournament.name }}" autocomplete="off"
-                                   placeholder="não informada" title="Preencha apenas para torneios avulsos (ex: Tour Online). Etapas da Liga Nacional já são somadas via Order of Merit, deixe em branco aqui.">
+                                   placeholder="não informada" title="Torneio avulso: toda a premiação paga. Etapa da Liga Nacional: só o que não está na planilha do Order of Merit (ex: Premiação de Performance), senão conta em dobro. Numa etapa com divisões, lance em uma só.">
                             <button type="submit" class="btn btn-sm btn-outline-light" title="Salvar premiação">
                                 <i class="bi bi-check-lg"></i>
                             </button>

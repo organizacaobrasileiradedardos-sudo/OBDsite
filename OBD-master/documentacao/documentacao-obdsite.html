@@ -778,9 +778,20 @@ counted_league_ids = {
 
       <p>O número “Premiação Distribuída” da home vem de <strong>duas</strong> origens:
         <code>OrderOfMeritEntry.value</code>, com os valores da Liga Nacional importados por planilha;
-        e <code>TournamentResult.prize_value</code>, preenchido à mão apenas para <strong>torneios
-        avulsos</strong> — o Tour Online, por exemplo, que distribuiu R$ 400,00 por etapa e não tem
-        Order of Merit.</p>
+        e <code>TournamentResult.prize_value</code>, preenchido à mão no painel de captura com
+        <strong>o que a planilha do Order of Merit não tem</strong>:</p>
+
+      <ul>
+        <li>num <strong>torneio avulso</strong>, toda a premiação paga (o Tour Online, por exemplo, que
+          distribuiu R$ 400,00 por etapa e não tem Order of Merit);</li>
+        <li>numa <strong>etapa da Liga Nacional</strong>, só a premiação paga fora da planilha. Em 2026
+          foi a <strong>Premiação de Performance</strong>, de R$ 350,00 por etapa, que não entra no
+          ranking do Order of Merit. O que está na planilha não vai aqui, senão conta duas vezes.</li>
+      </ul>
+
+      <p>Numa etapa com divisões (uma linha por divisão no painel), o valor vai em <strong>uma linha
+        só</strong>. Diferente da data, a premiação não é copiada para as outras divisões, e o site
+        soma todas.</p>
 
       <pre><code>obd_numbers['prize_total'] = order_of_merit_prize_total + standalone_prize_total</code></pre>
 
@@ -801,6 +812,10 @@ counted_league_ids = {
       <p>Até 11/11/2026 o número misturava os dois recortes — o Order of Merit de todos os anos com a
         premiação avulsa só do ano — e não era nem anual nem acumulado. A OBD decidiu que ele é
         anual.</p>
+
+      <p>Conferência de 2026, em 12/12/2026: Liga Nacional R$ 2.719,99 (Order of Merit) +
+        R$ 1.050,00 (Premiação de Performance), Tour Online R$ 1.600,01, Campeonato Brasileiro
+        R$ 1.700,00 e Grand Prix R$ 930,00 (calculado pela diferença), total de <strong>R$ 8.000,00</strong>.</p>
 
       <div class="alerta">
         <span class="tarja-rot">O ano é contado no horário de Brasília</span>
@@ -1102,14 +1117,14 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
             <tr><td>Torneios Realizados em <em>ano</em></td><td>Ano corrente (horário de Brasília), por <code>date</code>, só com <code>in_progress=False</code></td><td>sim</td></tr>
             <tr><td>Jogadores Cadastrados</td><td>Todos, de todos os tempos</td><td>sim, não cita ano</td></tr>
             <tr><td>Partidas Disputadas</td><td>Todas, de todos os tempos (soma de <code>matches_played</code> dividida por 2, porque cada jogo conta nas duas pontas)</td><td>sim, não cita ano</td></tr>
-            <tr><td>180s no ano</td><td><strong>Todos, de todos os tempos</strong> — não há filtro de ano</td><td><strong>não</strong> (ver 10)</td></tr>
+            <tr><td>180s em <em>ano</em></td><td>Ano corrente (horário de Brasília), pela data de realização do torneio, inclusive etapa em andamento. Até 14/12/2026 somava todos os anos com o rótulo “180s no ano”</td><td>sim</td></tr>
             <tr><td>Premiação Distribuída em <em>ano</em></td><td>Ano corrente (horário de Brasília): Order of Merit pela data da etapa + <code>prize_value</code> pela data de realização (ver 5.2)</td><td>sim</td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="alerta">
-        <span class="tarja-rot">Os dois números do ano dependem da data de realização</span>
+        <span class="tarja-rot">Os três números do ano dependem da data de realização</span>
         <p>Ela nasce com o dia da captura, e um torneio de dezembro capturado em janeiro conta no ano
           errado até alguém corrigir a data no painel (ver 7.1).</p>
       </div>
@@ -1376,7 +1391,8 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
         <li><em>Capturar Dados</em>.</li>
         <li>Confira a <strong>Data de realização</strong> na lista e corrija, se o torneio não foi
           hoje.</li>
-        <li>Se houve premiação e o torneio é avulso, preencha <strong>Premiação (R$)</strong>.</li>
+        <li>Preencha <strong>Premiação (R$)</strong>: num torneio avulso, toda a premiação paga; numa
+          etapa da Liga Nacional, só o que não está na planilha do Order of Merit (ver 5.2).</li>
       </ol>
 
       <p><strong>Data de realização.</strong> O N01 não informa o dia do jogo, então o torneio nasce
@@ -2005,11 +2021,6 @@ me.phpTournamentStats = me.phpSite + 'n01_stats_t.php';</code></pre>
       <p>Levantados ao longo do desenvolvimento e ainda não resolvidos, do mais para o menos grave:</p>
 
       <ol>
-        <li><strong>“180s no ano” não é do ano.</strong> O rótulo diz “no ano”, mas a consulta soma
-          <code>count_180</code> de <strong>todos</strong> os torneios já capturados, sem filtro de
-          ano (ver 5.10). Um dos dois está errado, e qual deles depende do que a OBD quer mostrar: se
-          é do ano, falta filtrar; se é de todos os tempos, o rótulo é que precisa mudar. Enquanto
-          não se decide, o número exibido é o acumulado de sempre.</li>
         <li><strong><code>stats.0010</code> não roda em SQLite</strong> — ela usa
           <code>DROP COLUMN IF EXISTS</code>, sintaxe do PostgreSQL. Em produção já foi aplicada; o
           efeito é só atrapalhar quem quiser subir uma cópia local do banco em SQLite para

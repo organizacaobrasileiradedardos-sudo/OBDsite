@@ -317,9 +317,16 @@ A colocação exibida respeita empates de verdade: 1º, 2º, 2º, 4º — não 1
 O número "Premiação Distribuída" da home vem de **duas** origens:
 
 1. `OrderOfMeritEntry.value` — os valores da Liga Nacional, importados por planilha.
-2. `TournamentResult.prize_value` — preenchido à mão, apenas para **torneios avulsos**
-   (o Tour Online, por exemplo, que distribuiu R$ 400,00 por etapa e não tem Order of
-   Merit).
+2. `TournamentResult.prize_value` — preenchido à mão no painel de captura, com **o que a
+   planilha do Order of Merit não tem**:
+   - num **torneio avulso**, toda a premiação paga (o Tour Online, por exemplo, que
+     distribuiu R$ 400,00 por etapa e não tem Order of Merit);
+   - numa **etapa da Liga Nacional**, só a premiação paga fora da planilha. Em 2026 foi a
+     **Premiação de Performance**, de R$ 350,00 por etapa, que não entra no ranking do Order
+     of Merit. O que está na planilha não vai aqui, senão conta duas vezes.
+
+   Numa etapa com divisões (uma linha por divisão no painel), o valor vai em **uma linha só**.
+   Diferente da data, a premiação não é copiada para as outras divisões, e o site soma todas.
 
 ```python
 obd_numbers['prize_total'] = order_of_merit_prize_total + standalone_prize_total
@@ -338,6 +345,10 @@ obd_numbers['prize_total'] = order_of_merit_prize_total + standalone_prize_total
 Até 11/11/2026 o número misturava os dois recortes — o Order of Merit de todos os anos com
 a premiação avulsa só do ano — e não era nem anual nem acumulado. A OBD decidiu que ele é
 anual.
+
+Conferência de 2026, em 12/12/2026: Liga Nacional R$ 2.719,99 (Order of Merit) +
+R$ 1.050,00 (Premiação de Performance), Tour Online R$ 1.600,01, Campeonato Brasileiro
+R$ 1.700,00 e Grand Prix R$ 930,00 (calculado pela diferença), total de **R$ 8.000,00**.
 
 > **O ano é contado no horário de Brasília, não no do servidor.** O servidor roda em UTC
 > (`TIME_ZONE = 'UTC'`), e pelo relógio dele o ano vira às **21h de 31 de dezembro** em
@@ -607,10 +618,10 @@ Aqui convivem recortes diferentes no mesmo bloco, e é o que mais engana:
 | Torneios Realizados em *ano* | Ano corrente (horário de Brasília), por `date`, só com `in_progress=False` | sim |
 | Jogadores Cadastrados | Todos, de todos os tempos | sim, não cita ano |
 | Partidas Disputadas | Todas, de todos os tempos (soma de `matches_played` dividida por 2, porque cada jogo conta nas duas pontas) | sim, não cita ano |
-| 180s no ano | **Todos, de todos os tempos** — não há filtro de ano | **não** (ver 10) |
+| 180s em *ano* | Ano corrente (horário de Brasília), pela data de realização do torneio, inclusive etapa em andamento. Até 14/12/2026 somava todos os anos com o rótulo "180s no ano" | sim |
 | Premiação Distribuída em *ano* | Ano corrente (horário de Brasília): Order of Merit pela data da etapa + `prize_value` pela data de realização (ver 5.2) | sim |
 
-> **Os dois números do ano dependem da data de realização estar certa.** Ela nasce com o dia
+> **Os três números do ano dependem da data de realização estar certa.** Ela nasce com o dia
 > da captura, e um torneio de dezembro capturado em janeiro conta no ano errado até alguém
 > corrigir a data no painel (ver 7.1).
 
@@ -840,7 +851,8 @@ ficava vazio, e a conta nascia sem o campo que a tornaria reconhecível.
 3. Marque **"Etapa em andamento"** se a etapa ainda está em disputa.
 4. *Capturar Dados*.
 5. Confira a **Data de realização** na lista e corrija, se o torneio não foi hoje.
-6. Se houve premiação e o torneio é avulso, preencha **Premiação (R$)**.
+6. Preencha **Premiação (R$)**: num torneio avulso, toda a premiação paga; numa etapa da
+   Liga Nacional, só o que não está na planilha do Order of Merit (ver 5.2).
 
 **Data de realização.** O N01 não informa o dia do jogo, então o torneio nasce com a data da
 captura. Salvar a data no painel corrige os dois lugares onde ela mora: o torneio (tela
@@ -1355,12 +1367,7 @@ que `phpSite` diz hoje.
 
 Levantados ao longo do desenvolvimento e ainda não resolvidos:
 
-1. **"180s no ano" não é do ano.** O rótulo diz "no ano", mas a consulta soma
-   `count_180` de **todos** os torneios já capturados, sem filtro de ano (ver 5.10). Um
-   dos dois está errado, e qual deles depende do que a OBD quer mostrar: se é do ano,
-   falta filtrar; se é de todos os tempos, o rótulo é que precisa mudar. Enquanto não se
-   decide, o número exibido é o acumulado de sempre.
-2. **`stats.0010` não roda em SQLite** — ela usa `DROP COLUMN IF EXISTS`, sintaxe do
+1. **`stats.0010` não roda em SQLite** — ela usa `DROP COLUMN IF EXISTS`, sintaxe do
    PostgreSQL. Em produção já foi aplicada; o efeito é só atrapalhar quem quiser subir
    uma cópia local do banco em SQLite para testes.
 

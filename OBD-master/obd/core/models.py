@@ -164,9 +164,10 @@ class TournamentResult(models.Model):
         null=True,
         blank=True,
         default=None,
-        help_text='Preencha apenas para torneios avulsos (ex: Tour Online). '
-                   'Etapas da Liga Nacional já têm a premiação somada via Order of Merit, '
-                   'não preencha aqui para evitar contar em dobro.',
+        help_text='Torneio avulso (ex: Tour Online): toda a premiação paga. '
+                   'Etapa da Liga Nacional: só o que não está na planilha do Order of Merit '
+                   '(ex: Premiação de Performance). O que está na planilha já é somado e '
+                   'contaria em dobro.',
     )
     category = models.CharField(
         'Tipo de Torneio',

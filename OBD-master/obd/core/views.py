@@ -188,7 +188,12 @@ def index(request):
         'tournaments': tournaments_count,
         'players': User.objects.filter(profile__isnull=False).count(),
         'matches': (PlayerTournamentStat.objects.aggregate(Sum('matches_played'))['matches_played__sum'] or 0) // 2,
-        'total_180': PlayerTournamentStat.objects.aggregate(Sum('count_180'))['count_180__sum'] or 0,
+        # 180s do ano, pela data de realização, e zera na virada como a premiação. Até
+        # 14/12/2026 o rótulo dizia "no ano" mas o número somava todos os anos. Etapa em
+        # andamento entra: os 180s dela já foram jogados.
+        'total_180': PlayerTournamentStat.objects.filter(
+            tournament__date__year=current_year
+        ).aggregate(Sum('count_180'))['count_180__sum'] or 0,
         'prize_total': order_of_merit_prize_total + standalone_prize_total,
     }
 
