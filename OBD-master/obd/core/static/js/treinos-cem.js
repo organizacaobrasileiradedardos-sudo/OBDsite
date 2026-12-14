@@ -160,13 +160,25 @@
     t.dardos.pop(); save(t); render();
   });
 
-  // No computador também dá para lançar pelo teclado.
+  // No computador também dá para lançar pelo teclado. As teclas 1 a 9 seguem a ordem dos
+  // botões na tela (número, primeiro vizinho, segundo vizinho; triplo, duplo e simples em
+  // cada um) e o 0 é Fora, como em outros sites de treino. Valem as do teclado numérico
+  // lateral também. As letras antigas continuam valendo para quem já se acostumou.
+  const TECLAS = { '1': 'T', '2': 'D', '3': 'S', '4': 'LT', '5': 'LD', '6': 'L', '7': 'RT', '8': 'RD', '9': 'R', '0': 'F' };
+  const TECLA_DO_CODIGO = Object.fromEntries(Object.entries(TECLAS).map(([k, c]) => [c, k]));
+  const LETRAS = { t: 'T', d: 'D', s: 'S', a: 'L', f: 'R', x: 'F' };
   document.addEventListener('keydown', (e) => {
     if (document.getElementById('tr-cem').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.matches && e.target.matches('input, select, textarea')) return;
-    const mapa = { t: 'T', d: 'D', s: 'S', a: 'L', f: 'R', x: 'F', '0': 'F' };
-    const c = mapa[e.key.toLowerCase()];
-    if (c) { e.preventDefault(); marcar(c); }
+    // Pela posição da tecla (e.code), o teclado numérico lateral vale mesmo com o Num Lock
+    // desligado, quando o 3 dele vira "Page Down".
+    const pos = /^(?:Digit|Numpad)(\d)$/.exec(e.code || '');
+    const c = TECLAS[e.key] || (pos && TECLAS[pos[1]]) || LETRAS[e.key.toLowerCase()];
+    if (!c) return;
+    e.preventDefault();
+    // Tecla segurada repete sozinha e lançaria vários dardos de uma vez.
+    if (e.repeat) return;
+    marcar(c);
   });
 
   // ---------- lançamento ----------
@@ -216,6 +228,8 @@
       if (c === 'sep') return el('div', 'tr-sep', lab);
       const b = el('button', cls); b.type = 'button';
       b.append(lab, el('small', '', sub));
+      const k = el('kbd', 'tr-tecla', TECLA_DO_CODIGO[c]); k.setAttribute('aria-hidden', 'true'); b.append(k);
+      b.setAttribute('aria-keyshortcuts', TECLA_DO_CODIGO[c]);
       b.disabled = !t;
       b.addEventListener('click', () => marcar(c));
       return b;

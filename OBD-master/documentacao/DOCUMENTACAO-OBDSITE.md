@@ -2,7 +2,7 @@
 
 **Organização Brasileira de Dardos — obdardos.com.br**
 
-Última revisão: 12 de dezembro de 2026.
+Última revisão: 14 de dezembro de 2026.
 
 Este documento descreve como o site funciona por dentro: quais telas existem, o que
 cada uma faz, de onde vêm os números que elas mostram e quais regras de negócio estão
@@ -684,8 +684,19 @@ para os números da metade de baixo.
 A cada 3 dardos fecha uma mão; 100 dardos são 33 mãos e mais 1 dardo. A tela mostra os
 dardos na seção, a **média de 3 dardos** (pontos ÷ dardos × 3, inclusive os pontos dos
 vizinhos) e os pontos de cada mão. O resumo por número só soma treinos completos, de 100
-dardos, e separa para qual vizinho o atleta erra mais. No computador também dá para
-lançar pelo teclado: T, D e S no número, A e F para o simples dos vizinhos, X para fora.
+dardos, e separa para qual vizinho o atleta erra mais.
+
+No computador dá para lançar pelo teclado, com as teclas de cima ou com o teclado numérico
+lateral. As teclas seguem a ordem dos botões na tela, e cada botão mostra a sua no canto
+(no celular, não):
+
+| Tecla | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 0 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| No 16 | T16 | D16 | 16 | T8 | D8 | 8 | T7 | D7 | 7 | Fora |
+
+Ou seja: 1 a 3 no número, 4 a 6 no primeiro vizinho que aparece na tela, 7 a 9 no
+segundo, 0 para fora. Segurar a tecla lança um dardo só. As letras da primeira versão (T,
+D e S no número, A e F para o simples dos vizinhos, X para fora) continuam valendo.
 
 Abaixo do resumo ficam três gráficos do número escolhido: a evolução da média de 3
 dardos treino a treino (com a média dos últimos 5), onde caem os dardos (triplo, duplo e

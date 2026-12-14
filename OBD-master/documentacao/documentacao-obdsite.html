@@ -417,7 +417,7 @@
       <p class="standfirst">Como o site da Organização Brasileira de Dardos funciona: quais telas
         existem, de onde vêm os números que elas mostram e quais regras estão embutidas no código.</p>
       <div class="meta">
-        <span><b>Revisão</b> 12 · dez · 2026</span>
+        <span><b>Revisão</b> 14 · dez · 2026</span>
         <span><b>Stack</b> Django 4.2 · PostgreSQL · Railway</span>
         <span><b>Telas</b> 34 templates</span>
       </div>
@@ -1196,8 +1196,22 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
       <p>A cada 3 dardos fecha uma mão; 100 dardos são 33 mãos e mais 1 dardo. A tela mostra os
         dardos na seção, a <strong>média de 3 dardos</strong> (pontos ÷ dardos × 3, inclusive os
         pontos dos vizinhos) e os pontos de cada mão. O resumo por número só soma treinos completos,
-        de 100 dardos, e separa para qual vizinho o atleta erra mais. No computador também dá para
-        lançar pelo teclado: T, D e S no número, A e F para o simples dos vizinhos, X para fora.</p>
+        de 100 dardos, e separa para qual vizinho o atleta erra mais.</p>
+
+      <p>No computador dá para lançar pelo teclado, com as teclas de cima ou com o teclado numérico
+        lateral. As teclas seguem a ordem dos botões na tela, e cada botão mostra a sua no canto
+        (no celular, não):</p>
+
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Tecla</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>0</th></tr></thead>
+          <tbody><tr><td>No 16</td><td>T16</td><td>D16</td><td>16</td><td>T8</td><td>D8</td><td>8</td><td>T7</td><td>D7</td><td>7</td><td>Fora</td></tr></tbody>
+        </table>
+      </div>
+
+      <p>Ou seja: 1 a 3 no número, 4 a 6 no primeiro vizinho que aparece na tela, 7 a 9 no
+        segundo, 0 para fora. Segurar a tecla lança um dardo só. As letras da primeira versão (T,
+        D e S no número, A e F para o simples dos vizinhos, X para fora) continuam valendo.</p>
 
       <p>Abaixo do resumo ficam três gráficos do número escolhido: a evolução da média de 3 dardos
         treino a treino (com a média dos últimos 5), onde caem os dardos (triplo, duplo e simples no

@@ -165,6 +165,13 @@
 #tr-app .tr-botoes .bV { background: var(--tr-red-soft); border-color: var(--tr-red); color: var(--tr-red); height: 72px; font-size: 34px; }
 #tr-app .tr-botoes .bF { background: var(--tr-panel); border-color: var(--tr-red); color: var(--tr-red); grid-column: 1 / -1; height: 60px; flex-direction: row; gap: 10px; }
 #tr-app .tr-botoes button:active { filter: brightness(.9); }
+/* Tecla de atalho no canto de cada botão: só onde há mouse e teclado. No celular só ocuparia espaço. */
+#tr-app .tr-botoes button { position: relative; }
+#tr-app .tr-botoes .tr-tecla, #tr-app .tr-so-teclado { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  #tr-app .tr-botoes .tr-tecla { display: block; position: absolute; top: 6px; left: 8px; font-family: var(--tr-body); font-size: 12px; font-weight: 700; line-height: 1; padding: 3px 6px; border-radius: 5px; border: 1px solid currentColor; background: transparent; color: inherit; opacity: .7; box-shadow: none; }
+  #tr-app .tr-so-teclado { display: inline; }
+}
 #tr-app .tr-botoes button:disabled { opacity: .35; cursor: not-allowed; }
 #tr-app .tr-maos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr)); gap: 4px; margin-top: 12px; }
 #tr-app .tr-maos-grid span { text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; padding: 3px 0; border-radius: 5px; background: var(--tr-grid); color: var(--tr-muted); }
