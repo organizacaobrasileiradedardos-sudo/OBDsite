@@ -85,6 +85,10 @@
   sessoes.sort((a, b) => (a.id < b.id ? -1 : 1));
   const atual = () => { const s = sessoes[sessoes.length - 1]; return s && s.dardos.length < TOTAL ? s : null; };
   let alvoSel = atual() ? atual().alvo : 20;
+  // Número mostrado no resumo e nos gráficos. Acompanha o número escolhido para jogar; o
+  // filtro do resumo ainda deixa olhar outro número sem mudar o treino.
+  let alvoResumo = alvoSel;
+  function escolherAlvo(n) { alvoSel = n; alvoResumo = n; render(); }
 
   let pending = 0, falhou = false, chain = Promise.resolve();
   function save(t) {
@@ -109,12 +113,12 @@
   // ---------- controles ----------
   const outro = $('#cem-outro');
   outro.replaceChildren(new Option('Outro…', ''), ...ORDEM.slice().sort((a, b) => a - b).filter((n) => !FAVORITOS.includes(n)).map((n) => new Option(String(n), n)));
-  outro.addEventListener('change', () => { if (outro.value) { alvoSel = +outro.value; render(); } });
+  outro.addEventListener('change', () => { if (outro.value) escolherAlvo(+outro.value); });
   function renderAlvos() {
     $('#cem-alvos').replaceChildren(...FAVORITOS.map((n) => {
       const b = el('button', '', String(n)); b.type = 'button';
       b.setAttribute('aria-pressed', String(n === alvoSel));
-      b.addEventListener('click', () => { alvoSel = n; outro.value = ''; render(); });
+      b.addEventListener('click', () => { outro.value = ''; escolherAlvo(n); });
       return b;
     }));
     outro.value = FAVORITOS.includes(alvoSel) ? '' : String(alvoSel);
@@ -129,10 +133,11 @@
       return;
     }
     novoArm = false; clearTimeout(novoT); $('#cem-novo').textContent = 'Novo treino';
-    if (a && !a.dardos.length) { a.alvo = alvoSel; a.viz = vizinhos(alvoSel); save(a); render(); return; }
+    if (a && !a.dardos.length) { a.alvo = alvoSel; a.viz = vizinhos(alvoSel); alvoResumo = alvoSel; save(a); render(); return; }
     const t = { id: nowId(), data: hoje(), criadoEm: new Date().toISOString(), alvo: alvoSel, viz: vizinhos(alvoSel), dardos: [] };
     if (sessoes.some((x) => x.id === t.id)) return;
     sessoes.push(t); save(t);
+    alvoResumo = alvoSel;
     toast(`Novo treino de 100 dardos no ${alvoSel}`);
     render();
   });
@@ -247,14 +252,15 @@
 
   // ---------- resumo por número e histórico ----------
   const stAlvo = $('#cem-st-alvo'), stPer = $('#cem-st-per');
-  stAlvo.addEventListener('change', () => renderResumo());
+  stAlvo.addEventListener('change', () => { alvoResumo = +stAlvo.value; renderResumo(); });
   stPer.addEventListener('change', () => renderResumo());
   function renderResumo() {
     const usados = [...new Set(sessoes.filter((s) => s.dardos.length).map((s) => s.alvo))].sort((a, b) => a - b);
-    const opcoes = usados.length ? usados : [alvoSel];
-    const prev = stAlvo.value || String(atual() ? atual().alvo : alvoSel);
+    // O número escolhido entra na lista mesmo sem treino nele, para o resumo mostrar que ainda
+    // não há treinos ali em vez de continuar exibindo outro número.
+    const opcoes = [...new Set([...usados, alvoResumo])].sort((a, b) => a - b);
     stAlvo.replaceChildren(...opcoes.map((n) => new Option(`No ${n}`, n)));
-    stAlvo.value = opcoes.map(String).includes(prev) ? prev : String(opcoes[0]);
+    stAlvo.value = String(alvoResumo);
     const alvo = +stAlvo.value;
     let ss = sessoes.filter((s) => s.alvo === alvo && s.dardos.length >= TOTAL);
     if (stPer.value === 't10') ss = ss.slice(-10);

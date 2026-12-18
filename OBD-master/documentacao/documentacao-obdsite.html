@@ -417,7 +417,7 @@
       <p class="standfirst">Como o site da Organização Brasileira de Dardos funciona: quais telas
         existem, de onde vêm os números que elas mostram e quais regras estão embutidas no código.</p>
       <div class="meta">
-        <span><b>Revisão</b> 14 · dez · 2026</span>
+        <span><b>Revisão</b> 17 · dez · 2026</span>
         <span><b>Stack</b> Django 4.2 · PostgreSQL · Railway</span>
         <span><b>Telas</b> 34 templates</span>
       </div>
@@ -1231,6 +1231,13 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
       <p>Abaixo do resumo ficam três gráficos do número escolhido: a evolução da média de 3 dardos
         treino a treino (com a média dos últimos 5), onde caem os dardos (triplo, duplo e simples no
         número, cada vizinho e fora) e quantas mãos tiveram 0, 1, 2 ou 3 triplos.</p>
+
+      <p><strong>O resumo e os gráficos acompanham o número escolhido para jogar.</strong> Ao tocar
+        num número, escolher outro em “Outro…” ou começar um treino novo, eles passam a mostrar
+        aquele número, mesmo que ainda não haja treino completo nele. Ao abrir a página com um
+        treino em andamento, mostram o número desse treino. O filtro do resumo continua lá para
+        consultar outro número sem mudar o treino. Até 17/12/2026 o resumo ficava no número que
+        estivesse no filtro, e o atleta jogava no 19 olhando as estatísticas do 20.</p>
 
       <h3><span class="n">5.13</span>Meus Treinos: importar histórico</h3>
 

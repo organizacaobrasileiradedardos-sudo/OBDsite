@@ -2,7 +2,7 @@
 
 **Organização Brasileira de Dardos — obdardos.com.br**
 
-Última revisão: 14 de dezembro de 2026.
+Última revisão: 17 de dezembro de 2026.
 
 Este documento descreve como o site funciona por dentro: quais telas existem, o que
 cada uma faz, de onde vêm os números que elas mostram e quais regras de negócio estão
@@ -712,6 +712,13 @@ D e S no número, A e F para o simples dos vizinhos, X para fora) continuam vale
 Abaixo do resumo ficam três gráficos do número escolhido: a evolução da média de 3
 dardos treino a treino (com a média dos últimos 5), onde caem os dardos (triplo, duplo e
 simples no número, cada vizinho e fora) e quantas mãos tiveram 0, 1, 2 ou 3 triplos.
+
+**O resumo e os gráficos acompanham o número escolhido para jogar.** Ao tocar num número,
+escolher outro em "Outro…" ou começar um treino novo, eles passam a mostrar aquele número,
+mesmo que ainda não haja treino completo nele. Ao abrir a página com um treino em
+andamento, mostram o número desse treino. O filtro do resumo continua lá para consultar
+outro número sem mudar o treino. Até 17/12/2026 o resumo ficava no número que estivesse
+no filtro, e o atleta jogava no 19 olhando as estatísticas do 20.
 
 ### 5.13 Meus Treinos: importar histórico
 
