@@ -295,8 +295,9 @@ lendo o código superficialmente.
 
 ### 5.1 Ranking Nacional: só os 8 melhores resultados
 
-Um jogador que participa de mais de 8 etapas **não soma tudo**. Apenas os 8 maiores
-resultados entram no total; os demais aparecem na tabela riscados em cinza.
+Um jogador que participa de mais de 8 etapas **da mesma temporada** não soma tudo. Apenas os
+8 maiores resultados do ano entram no total; os demais aparecem na tabela riscados em cinza.
+Cada temporada começa do zero (ver 5.15).
 
 ```python
 counted_league_ids = {
@@ -561,8 +562,8 @@ diferentes da mesma realidade.
 
 ### 5.9 Classificados para o Grand Prix
 
-A tela do **Order of Merit** destaca em verde os **16 primeiros colocados**, que são os
-convocados para o Grand Prix OBD, e desenha uma **linha de corte** logo depois do último
+A tela do **Order of Merit** destaca em verde os **16 primeiros colocados da temporada**, que
+são os convocados para o Grand Prix OBD, e desenha uma **linha de corte** logo depois do último
 classificado. O número de vagas está em `VAGAS_GRAND_PRIX`, em `leagues/views.py` —
 mudou o regulamento, muda ali.
 
@@ -771,6 +772,29 @@ como "Interrompido".
 
 A sessão guarda só a área e a sequência de dardos (`1` acertou, `0` errou). O número da vez
 não é gravado: é sempre "acertos até agora + 1".
+
+### 5.15 Temporadas do Order of Merit e do Ranking Nacional
+
+As duas telas são **da temporada**: cada ano começa do zero. A etapa pertence ao ano da
+**data da etapa** (`League.start_date`, que vem da célula B2 da planilha). Até 27/12/2026 as
+duas telas somavam etapas de todos os anos, e a 1ª etapa de 2027 teria se somado ao total
+de 2026, mexendo também nos classificados para o Grand Prix.
+
+- **Seletor de temporada.** No topo de cada tela há um botão por ano que tem etapa
+  importada. O endereço ganha `?ano=2026`, então dá para mandar o link de uma temporada.
+  Ano sem etapa é ignorado e a tela mostra a temporada padrão.
+- **Temporada padrão:** o ano mais recente com etapa, sem passar do ano corrente (horário
+  de Brasília). Em janeiro, antes da 1ª etapa do ano, a tela **continua mostrando o ano
+  anterior**, em vez de aparecer vazia. Ela passa para o ano novo sozinha quando a 1ª etapa
+  dele é importada.
+- **Planilha com a data errada na célula B2 cai na temporada errada.** Uma etapa de
+  fevereiro de 2027 com a data de 2026 entra no ranking de 2026.
+
+O código está em `_temporada()`, em `leagues/views.py`. A "Premiação Distribuída" da página
+inicial já era do ano e usa o mesmo critério de data (ver 5.2).
+
+**Registro em PDF.** Ao fim de cada temporada, a OBD guarda em *Documentos* um PDF do Order
+of Merit, do Ranking Nacional e das estatísticas por jogador daquele ano.
 
 ---
 

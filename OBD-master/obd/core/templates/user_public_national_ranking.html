@@ -42,13 +42,15 @@
                 <div class="card-body">
                     <p><br></p>
                     <p class="text-center mb-1" style="font-size: clamp(1.5rem, 7vw, 3.2rem); font-weight: 600; letter-spacing: clamp(1px, 0.7vw, 3px); color: #6c757d; text-transform: uppercase;">OBD RANKING NACIONAL</p>
-                    <p class="card-text text-center"><small class="text-muted">Ranking de pontuação, acumulado por etapa.</small></p>
+                    <p class="card-text text-center"><small class="text-muted">Ranking de pontuação da temporada {{ ano }}, acumulado por etapa.</small></p>
                 </div>
             </div>
 
-            <p class="text-muted small mb-2">Pontos recebidos por jogador em cada etapa da Liga Nacional. O total
-                considera apenas os 8 melhores resultados de cada jogador — etapas riscadas em cinza não entraram na
-                conta.</p>
+            {% include '_seletor_temporada.html' %}
+
+            <p class="text-muted small mb-2">Pontos recebidos por jogador em cada etapa da Liga Nacional de {{ ano }}. O total
+                considera apenas os 8 melhores resultados de cada jogador na temporada — etapas riscadas em cinza não entraram na
+                conta. Cada temporada começa do zero.</p>
 
             <div class="table-responsive">
                 <table class="table table-striped table-bordered align-middle">

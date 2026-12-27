@@ -760,8 +760,9 @@ News ──1:N── NewsImage</div>
 
       <h3><span class="n">5.1</span>Ranking Nacional: só os 8 melhores resultados</h3>
 
-      <p>Um jogador que participa de mais de 8 etapas <strong>não soma tudo</strong>. Apenas os 8
-        maiores resultados entram no total; os demais aparecem na tabela riscados em cinza.</p>
+      <p>Um jogador que participa de mais de 8 etapas <strong>da mesma temporada</strong> não soma tudo.
+        Apenas os 8 maiores resultados do ano entram no total; os demais aparecem na tabela riscados em
+        cinza. Cada temporada começa do zero (ver 5.15).</p>
 
       <pre><code>NATIONAL_RANKING_BEST_OF = 8
 
@@ -1050,7 +1051,7 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
       <h3><span class="n">5.9</span>Classificados para o Grand Prix</h3>
 
       <p>A tela do <strong>Order of Merit</strong> destaca em verde os <strong>16 primeiros
-        colocados</strong>, que são os convocados para o Grand Prix OBD, e desenha uma
+        colocados da temporada</strong>, que são os convocados para o Grand Prix OBD, e desenha uma
         <strong>linha de corte</strong> logo depois do último classificado. O número de vagas está em
         <code>VAGAS_GRAND_PRIX</code>, em <code>leagues/views.py</code> — mudou o regulamento, muda
         ali.</p>
@@ -1302,6 +1303,31 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
 
       <p>A sessão guarda só a área e a sequência de dardos (<code>1</code> acertou, <code>0</code>
         errou). O número da vez não é gravado: é sempre “acertos até agora + 1”.</p>
+
+      <h3><span class="n">5.15</span>Temporadas do Order of Merit e do Ranking Nacional</h3>
+
+      <p>As duas telas são <strong>da temporada</strong>: cada ano começa do zero. A etapa pertence ao
+        ano da <strong>data da etapa</strong> (<code>League.start_date</code>, que vem da célula B2 da
+        planilha). Até 27/12/2026 as duas telas somavam etapas de todos os anos, e a 1ª etapa de 2027
+        teria se somado ao total de 2026, mexendo também nos classificados para o Grand Prix.</p>
+
+      <ul>
+        <li><strong>Seletor de temporada.</strong> No topo de cada tela há um botão por ano que tem
+          etapa importada. O endereço ganha <code>?ano=2026</code>, então dá para mandar o link de uma
+          temporada. Ano sem etapa é ignorado e a tela mostra a temporada padrão.</li>
+        <li><strong>Temporada padrão:</strong> o ano mais recente com etapa, sem passar do ano corrente
+          (horário de Brasília). Em janeiro, antes da 1ª etapa do ano, a tela <strong>continua mostrando
+          o ano anterior</strong>, em vez de aparecer vazia. Ela passa para o ano novo sozinha quando a 1ª
+          etapa dele é importada.</li>
+        <li><strong>Planilha com a data errada na célula B2 cai na temporada errada.</strong> Uma etapa
+          de fevereiro de 2027 com a data de 2026 entra no ranking de 2026.</li>
+      </ul>
+
+      <p>O código está em <code>_temporada()</code>, em <code>leagues/views.py</code>. A “Premiação
+        Distribuída” da página inicial já era do ano e usa o mesmo critério de data (ver 5.2).</p>
+
+      <p><strong>Registro em PDF.</strong> Ao fim de cada temporada, a OBD guarda em <em>Documentos</em>
+        um PDF do Order of Merit, do Ranking Nacional e das estatísticas por jogador daquele ano.</p>
     </section>
 
     <!-- ============ 6 ============ -->

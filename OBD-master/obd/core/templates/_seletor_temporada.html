@@ -1,0 +1,9 @@
+{# Seletor de temporada do Order of Merit e do Ranking Nacional. Recebe "ano" (o mostrado) e "anos" (os que têm etapas). #}
+<nav class="seletor-temporada d-flex flex-wrap align-items-center gap-2 mb-3" aria-label="Temporada">
+    <span class="fw-semibold">Temporada</span>
+    {% for a in anos %}
+    <a href="?ano={{ a }}" class="btn btn-sm {% if a == ano %}btn-primary{% else %}btn-outline-secondary{% endif %}"{% if a == ano %} aria-current="page"{% endif %}>{{ a }}</a>
+    {% empty %}
+    <span class="btn btn-sm btn-primary disabled">{{ ano }}</span>
+    {% endfor %}
+</nav>

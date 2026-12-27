@@ -80,11 +80,13 @@ Description: This is the page where main data will remains.
                     <h1 class="text-center"
                         style="font-size: clamp(1.35rem, 6vw, 2.7rem); font-weight: bold; letter-spacing: clamp(1px, 0.5vw, 2px); color: #003d7a;">OBD ORDER
                         OF MERIT</h1>
-                    <p class="card-text text-center"><small class="text-muted">Ranking de premiação em dinheiro, acumulado por etapa.</small></p>
+                    <p class="card-text text-center"><small class="text-muted">Ranking de premiação em dinheiro da temporada {{ ano }}, acumulado por etapa.</small></p>
                 </div>
             </div>
 
-            <p class="text-muted small mb-2">Valores em R$ recebidos por jogador em cada etapa da Liga Nacional.</p>
+            {% include '_seletor_temporada.html' %}
+
+            <p class="text-muted small mb-2">Valores em R$ recebidos por jogador em cada etapa da Liga Nacional de {{ ano }}. Cada temporada começa do zero.</p>
 
             {% if tem_classificados %}
             <div class="merit-aviso">
