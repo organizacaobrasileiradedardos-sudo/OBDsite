@@ -16,21 +16,51 @@
   if (!app) return;
 
   // ---------- escolha do tipo de treino ----------
-  // Cada tipo tem o seu bloco na página. O endereço ganha #cem ou #relogio para a página
-  // reabrir no mesmo treino; Fechamentos, o primeiro, fica sem nada.
-  const TITULOS = { fechamentos: 'Fechamentos 121–130', cem: '100 Dardos', relogio: 'Volta ao Relógio' };
-  const BLOCOS = { fechamentos: 'tr-fech', cem: 'tr-cem', relogio: 'tr-rel' };
-  function mostrarTipo(tipo) {
-    if (!TITULOS[tipo]) tipo = 'fechamentos';
+  // A página abre na vitrine de cards ("inicio"); cada card abre o bloco do seu treino. O
+  // endereço ganha #fechamentos, #cem ou #relogio para a página reabrir no mesmo treino.
+  // Até 27/12/2026 a página abria direto em Fechamentos, que ficava sem # no endereço.
+  const TITULOS = { inicio: 'Meus Treinos', fechamentos: 'Fechamentos 121–130', cem: '100 Dardos', relogio: 'Volta ao Relógio' };
+  const BLOCOS = { inicio: 'tr-inicio', fechamentos: 'tr-fech', cem: 'tr-cem', relogio: 'tr-rel' };
+  function mostrarTipo(tipo, rolar) {
+    if (!TITULOS[tipo]) tipo = 'inicio';
+    const noInicio = tipo === 'inicio';
     app.querySelectorAll('.tr-tipo').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tipo === tipo)));
     Object.entries(BLOCOS).forEach(([t, id]) => { const b = document.getElementById(id); if (b) b.hidden = t !== tipo; });
+    document.getElementById('tr-tipos').hidden = noInicio;
+    document.getElementById('tr-volta').hidden = noInicio;
+    document.getElementById('tr-importar').hidden = !noInicio;
+    document.querySelector('#tr-app .tr-eyebrow').textContent = noInicio ? 'Área do jogador' : 'Meus Treinos';
     document.getElementById('tr-h1').textContent = TITULOS[tipo];
-    if (tipo === 'cem') render();
+    if (noInicio) metasDosCards();
+    else if (tipo === 'cem') render();
     else if (tipo === 'relogio') { if (window.treinosRedesenharRelogio) window.treinosRedesenharRelogio(); }
     else if (window.treinosRedesenharFechamentos) window.treinosRedesenharFechamentos();
-    try { history.replaceState(null, '', tipo === 'fechamentos' ? location.pathname + location.search : '#' + tipo); } catch (e) { /* sem histórico, tudo bem */ }
+    try { history.replaceState(null, '', noInicio ? location.pathname + location.search : '#' + tipo); } catch (e) { /* sem histórico, tudo bem */ }
+    if (rolar) app.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   app.querySelectorAll('.tr-tipo').forEach((b) => b.addEventListener('click', () => mostrarTipo(b.dataset.tipo)));
+  app.querySelectorAll('[data-abrir]').forEach((b) => b.addEventListener('click', () => mostrarTipo(b.dataset.abrir, true)));
+  document.getElementById('tr-voltar').addEventListener('click', () => mostrarTipo('inicio', true));
+
+  // Linha de baixo de cada card: quantos treinos o atleta já fez e quando foi o último.
+  // Lê os mesmos dados que cada treino recebe da página, sem pedir nada ao servidor.
+  function metasDosCards() {
+    const fontes = { ...(window.treinosSessoes || {}), cem: () => sessoes };
+    const usado = {
+      fechamentos: (s) => (s.tentativas || []).length > 0 || Object.keys(s.andamento || {}).length > 0,
+      cem: (s) => (s.dardos || []).length > 0,
+      relogio: (s) => (s.dardos || []).length > 0,
+    };
+    Object.keys(usado).forEach((tipo) => {
+      const alvo = app.querySelector(`[data-meta="${tipo}"]`);
+      if (!alvo || !fontes[tipo]) return;
+      const ss = fontes[tipo]().filter(usado[tipo]);
+      if (!ss.length) { alvo.textContent = 'Nenhum treino ainda'; return; }
+      const ult = ss.map((s) => String(s.data || '')).sort().pop();
+      const [y, m, d] = ult.slice(0, 10).split('-');
+      alvo.textContent = `${ss.length} ${ss.length === 1 ? 'treino' : 'treinos'} · último em ${d}/${m}/${y}`;
+    });
+  }
 
   // ---------- utilidades ----------
   const ORDEM = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
@@ -322,4 +352,7 @@
   window.addEventListener('beforeunload', (e) => { if (pending) { e.preventDefault(); e.returnValue = ''; } });
 
   mostrarTipo(location.hash.slice(1));
+  // treinos-relogio.js carrega depois deste arquivo; quando a página termina de carregar,
+  // os números dos cards são refeitos com todos os treinos.
+  window.addEventListener('DOMContentLoaded', () => { if (!document.getElementById('tr-inicio').hidden) metasDosCards(); });
 })();

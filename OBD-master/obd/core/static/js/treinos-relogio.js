@@ -244,6 +244,7 @@
     renderModos(); renderLanc(); renderResumo();
   }
   window.treinosRedesenharRelogio = render;
+  (window.treinosSessoes = window.treinosSessoes || {}).relogio = () => sessoes;
 
   let rzT, rzW = window.innerWidth;
   window.addEventListener('resize', () => { if (window.innerWidth === rzW) return; rzW = window.innerWidth; clearTimeout(rzT); rzT = setTimeout(render, 200); });

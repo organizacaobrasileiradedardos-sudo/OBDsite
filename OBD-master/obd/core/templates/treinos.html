@@ -12,16 +12,20 @@
 
   <header class="tr-head">
     <div class="tr-eyebrow">Meus Treinos</div>
-    <h1 class="tr-h1" id="tr-h1">Fechamentos 121–130</h1>
+    <h1 class="tr-h1" id="tr-h1">Meus Treinos</h1>
   </header>
 
-  <nav class="tr-tipos" aria-label="Tipo de treino">
+  {% include '_treinos_capas.html' %}
+
+  <div class="tr-volta" id="tr-volta" hidden><button type="button" class="tr-btn" id="tr-voltar"><span aria-hidden="true">←</span> Todos os treinos</button></div>
+
+  <nav class="tr-tipos" id="tr-tipos" aria-label="Tipo de treino" hidden>
     <button type="button" class="tr-tipo" data-tipo="fechamentos" aria-pressed="true">Fechamentos 121–130</button>
     <button type="button" class="tr-tipo" data-tipo="cem" aria-pressed="false">100 Dardos</button>
     <button type="button" class="tr-tipo" data-tipo="relogio" aria-pressed="false">Volta ao Relógio</button>
   </nav>
 
-  <div id="tr-fech" class="tr-bloco">
+  <div id="tr-fech" class="tr-bloco" hidden>
   <p class="tr-lede" id="tr-lede">Carregando seus treinos…</p>
 
   <nav class="tr-tabs" role="tablist" aria-label="Seções">
@@ -216,7 +220,7 @@
     </div>
   </div>
 
-  <details class="tr-card tr-importar" id="tr-importar">
+  <details class="tr-card tr-importar" id="tr-importar" hidden>
     <summary>Importar histórico de treinos</summary>
     <p class="tr-note">Traga treinos feitos em outro app. Escolha o arquivo <strong>.json</strong> do histórico e toque em Importar. Treinos que já estão aqui não são alterados nem duplicados.</p>
     <div class="tr-bar">

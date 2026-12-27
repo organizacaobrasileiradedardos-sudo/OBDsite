@@ -140,7 +140,8 @@ Description: This is the BASE template of all OBD DASHOBDRD pages. It cotains th
     <!-- OBD: end Main menu -->
 
     <!-- Here start the main block template to be used in all OBD pages-->
-    <div class="row" style="padding-top: 80px;">
+    {# Bloco comum, e não .row: uma .row fora de .container puxa 12px para cada lado e deixava a página mais larga que a tela do celular. #}
+    <div style="padding-top: 80px;">
         <div class="container">
             <div class="row">
                 <div class="col-12 col-md-2">

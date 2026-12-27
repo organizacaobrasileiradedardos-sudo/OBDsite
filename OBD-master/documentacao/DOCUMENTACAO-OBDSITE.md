@@ -135,8 +135,14 @@ A área do jogador tem hoje apenas essas telas. Inscrição em liga, histórico 
 geração de relatório saíram junto com o módulo legado (seção 8).
 
 **Meus Treinos** (item do menu lateral) é onde o atleta lança os próprios treinos. Há
-três tipos de treino, *Fechamentos 121–130*, *100 Dardos* e *Volta ao Relógio*, escolhidos
-no topo da tela; as regras estão nas seções 5.11, 5.12 e 5.14. Cada atleta só vê
+três tipos de treino, *Fechamentos 121–130*, *100 Dardos* e *Volta ao Relógio*; as regras
+estão nas seções 5.11, 5.12 e 5.14. A página abre numa **vitrine com um card por treino**,
+cada um com uma imagem própria, uma linha sobre o treino e quantos treinos o atleta já fez.
+O treino só abre ao tocar no card. Dentro dele há o botão "Todos os treinos", para voltar, e
+as abas para trocar de treino direto. O endereço guarda o treino aberto (`#fechamentos`,
+`#cem` ou `#relogio`), e sem nada no fim ele abre na vitrine. O quadro de importar
+histórico fica só na vitrine. As imagens dos cards são desenhos em SVG feitos para o site,
+em `core/templates/_treinos_capas.html`. Treino novo ganha card novo ali. Cada atleta só vê
 e só grava os treinos dele: o dono da sessão vem sempre do login, nunca do que o navegador
 manda.
 
@@ -722,7 +728,7 @@ no filtro, e o atleta jogava no 19 olhando as estatísticas do 20.
 
 ### 5.13 Meus Treinos: importar histórico
 
-No fim da página Meus Treinos há o quadro **Importar histórico de treinos**. O atleta
+Na vitrine de Meus Treinos, embaixo dos cards, há o quadro **Importar histórico de treinos**. O atleta
 escolhe um arquivo `.json` e o site cria na conta dele os treinos que vierem no arquivo.
 Foi feito para trazer o histórico do app de treino que o Guilherme usava no Claude antes
 do site.

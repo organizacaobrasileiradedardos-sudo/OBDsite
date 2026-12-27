@@ -181,6 +181,29 @@
 #tr-app .tr-tile { background: var(--tr-bg); border: 1px solid var(--tr-line); border-radius: var(--tr-r); padding: 10px 12px; }
 #tr-app .tr-tv { font-family: var(--tr-display); font-weight: 700; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; margin-top: 2px; }
 
+/* vitrine: um card por treino, imagem em pé com o nome por cima */
+#tr-app .tr-capas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 18px; }
+#tr-app .tr-capa { appearance: none; border: 0; padding: 0; background: none; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px; color: var(--tr-ink); font: inherit; border-radius: 14px; }
+#tr-app .tr-capa-img { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 18px rgba(0, 0, 0, .22); transition: transform .18s ease, box-shadow .18s ease; }
+#tr-app .tr-capa-arte { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#tr-app .tr-capa-tit { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 14px 16px; background: linear-gradient(transparent, rgba(0, 0, 0, .78) 55%); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+#tr-app .tr-capa-nome { font-family: var(--tr-display); font-weight: 700; font-size: 34px; line-height: .95; letter-spacing: .01em; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
+#tr-app .tr-capa-sub { font-family: var(--tr-display); font-weight: 600; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: #fde68a; }
+#tr-app .tr-capa-desc { font-size: 14px; line-height: 1.35; padding: 0 2px; }
+#tr-app .tr-capa-meta { font-size: 12px; color: var(--tr-muted); padding: 0 2px; }
+#tr-app .tr-capa:hover .tr-capa-img, #tr-app .tr-capa:focus-visible .tr-capa-img { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(0, 0, 0, .3); }
+#tr-app .tr-capa:focus-visible { outline: none; }
+#tr-app .tr-capa:focus-visible .tr-capa-img { outline: 3px solid var(--tr-green); outline-offset: 3px; }
+#tr-app .tr-volta { display: flex; }
+@media (prefers-reduced-motion: reduce) { #tr-app .tr-capa-img { transition: none; } }
+@media (max-width: 36rem) {
+  #tr-app .tr-capas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #tr-app .tr-capa-nome { font-size: 24px; }
+  #tr-app .tr-capa-sub { font-size: 10px; letter-spacing: .1em; }
+  #tr-app .tr-capa-tit { padding: 30px 8px 10px; }
+  #tr-app .tr-capa-desc { font-size: 13px; }
+}
+
 /* volta ao relógio */
 #tr-app .tr-rel-alvo { display: flex; align-items: baseline; gap: 12px; margin-top: 12px; }
 #tr-app .tr-rel-n { font-family: var(--tr-display); font-weight: 700; font-size: 72px; line-height: 1; color: var(--tr-green); font-variant-numeric: tabular-nums; }

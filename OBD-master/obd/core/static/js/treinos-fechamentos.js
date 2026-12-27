@@ -394,6 +394,8 @@
     if (aba === 'registro') renderRegistro();
     if (aba === 'estatisticas') renderStats();
   }
+  // A vitrine de Meus Treinos lê daqui as sessões atuais, inclusive as feitas nesta visita.
+  (window.treinosSessoes = window.treinosSessoes || {}).fechamentos = () => treinos;
   window.treinosRedesenharFechamentos = () => { if (aba === 'estatisticas' && !$('#tr-fech').hidden) renderStats(); };
   let rzT, rzW = window.innerWidth;
   window.addEventListener('resize', () => { if (window.innerWidth === rzW) return; rzW = window.innerWidth; clearTimeout(rzT); rzT = setTimeout(() => { if (aba === 'estatisticas') renderStats(); }, 200); });
