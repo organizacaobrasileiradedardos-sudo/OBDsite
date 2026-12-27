@@ -128,8 +128,6 @@
 #tr-app .tr-dica-h { color: var(--tr-muted); }
 
 /* importação */
-#tr-app .tr-importar summary { cursor: pointer; font-family: var(--tr-display); font-size: 18px; font-weight: 600; color: var(--tr-muted); }
-#tr-app .tr-importar[open] summary { color: var(--tr-ink); margin-bottom: 6px; }
 
 /* escolha do tipo de treino */
 #tr-app .tr-tipos { display: flex; gap: 6px; flex-wrap: wrap; }

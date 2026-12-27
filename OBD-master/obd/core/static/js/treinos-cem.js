@@ -28,7 +28,6 @@
     Object.entries(BLOCOS).forEach(([t, id]) => { const b = document.getElementById(id); if (b) b.hidden = t !== tipo; });
     document.getElementById('tr-tipos').hidden = noInicio;
     document.getElementById('tr-volta').hidden = noInicio;
-    document.getElementById('tr-importar').hidden = !noInicio;
     document.querySelector('#tr-app .tr-eyebrow').textContent = noInicio ? 'Área do jogador' : 'Meus Treinos';
     document.getElementById('tr-h1').textContent = TITULOS[tipo];
     if (noInicio) metasDosCards();
