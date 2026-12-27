@@ -41,6 +41,17 @@ Description: This is the BASE template of all OBD pages. It cotains the main men
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/dartboard-theme.css' %}">
+    <style>
+        /* Largura das telas públicas = coluna principal da página inicial (col-lg-10 de uma
+           tela inteira, 1/12 de margem de cada lado). A caixa .container do Bootstrap tem
+           largura máxima fixa (1140/1320px) e deixava as outras telas mais estreitas. Vale
+           para a caixa de 1º nível de cada tela; formulários e o texto da notícia continuam
+           estreitos por dentro, de propósito. */
+        .obd-principal > .container { max-width: 100%; }
+        @media (min-width: 992px) {
+            .obd-principal > .container { max-width: calc(100% * 10 / 12); }
+        }
+    </style>
 
     {% block csslib %}
     {% endblock %}
@@ -170,7 +181,7 @@ Description: This is the BASE template of all OBD pages. It cotains the main men
     <br><br>
 
     <!-- Here start the main block template to be used in all OBD pages-->
-    <div class="container-fluid mt-2">
+    <div class="container-fluid mt-2 obd-principal">
         {% block content %}
         {% endblock %}
     </div>
