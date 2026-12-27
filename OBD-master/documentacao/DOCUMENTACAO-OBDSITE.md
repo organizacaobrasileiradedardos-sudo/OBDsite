@@ -2,7 +2,7 @@
 
 **Organização Brasileira de Dardos — obdardos.com.br**
 
-Última revisão: 17 de dezembro de 2026.
+Última revisão: 27 de dezembro de 2026.
 
 Este documento descreve como o site funciona por dentro: quais telas existem, o que
 cada uma faz, de onde vêm os números que elas mostram e quais regras de negócio estão
@@ -135,8 +135,8 @@ A área do jogador tem hoje apenas essas telas. Inscrição em liga, histórico 
 geração de relatório saíram junto com o módulo legado (seção 8).
 
 **Meus Treinos** (item do menu lateral) é onde o atleta lança os próprios treinos. Há
-dois tipos de treino, *Fechamentos 121–130* e *100 Dardos*, escolhidos no topo da tela; as
-regras estão nas seções 5.11 e 5.12. Cada atleta só vê
+três tipos de treino, *Fechamentos 121–130*, *100 Dardos* e *Volta ao Relógio*, escolhidos
+no topo da tela; as regras estão nas seções 5.11, 5.12 e 5.14. Cada atleta só vê
 e só grava os treinos dele: o dono da sessão vem sempre do login, nunca do que o navegador
 manda.
 
@@ -247,10 +247,10 @@ dos Campeões (ver 5.7).
 | Campo | Observação |
 |---|---|
 | `jogador` | `User` dono do treino (`CASCADE`) |
-| `tipo` | `fechamentos` (Fechamentos 121–130) ou `cem` (100 Dardos) |
+| `tipo` | `fechamentos` (Fechamentos 121–130), `cem` (100 Dardos) ou `relogio` (Volta ao Relógio). Tipo novo exige uma migração só para atualizar a lista de opções, sem mexer em dados |
 | `codigo` | Número do treino mostrado na tela, no formato `20261207_153045` (data e hora em que começou). Único por jogador e tipo |
 | `data` | Dia do treino |
-| `dados` | O treino inteiro em JSON, no formato que a tela usa: tentativas, mãos em andamento e estouros (Fechamentos); número, vizinhos e a lista de dardos (100 Dardos) |
+| `dados` | O treino inteiro em JSON, no formato que a tela usa: tentativas, mãos em andamento e estouros (Fechamentos); número, vizinhos e a lista de dardos (100 Dardos); área e a lista de acertos e erros (Volta ao Relógio) |
 | `origem` | `site` para os lançados aqui; `importado` para os que vieram de um arquivo de histórico (ver 5.13) |
 
 O treino fica num campo JSON, e não espalhado em tabelas, porque a tela salva e recarrega
@@ -727,13 +727,15 @@ escolhe um arquivo `.json` e o site cria na conta dele os treinos que vierem no 
 Foi feito para trazer o histórico do app de treino que o Guilherme usava no Claude antes
 do site.
 
-O arquivo tem o formato `{"formato": "obd-meus-treinos", "fechamentos": [...], "cem": [...]}`,
+O arquivo tem o formato `{"formato": "obd-meus-treinos", "fechamentos": [...], "cem": [...], "relogio": [...]}`
+(cada lista é opcional),
 com cada treino nos mesmos campos que a tela usa (`id`, `data`, tentativas ou dardos).
 
 - **Nunca apaga nem substitui nada.** Treino com o mesmo número que já existe na conta fica
   como está e é contado como "já estava aqui". Por isso importar o mesmo arquivo duas vezes
   não duplica nada.
-- Treino com formato errado (valor fora de 121–130, dardo desconhecido, data inválida) é
+- Treino com formato errado (valor fora de 121–130, dardo desconhecido, área que não seja
+  simples, duplo ou triplo, mais de 20 acertos, data inválida) é
   ignorado e contado à parte; os outros entram normalmente.
 - Os treinos importados ficam com `origem = importado` e aparecem na tela como
   "importado". Os que vieram da antiga planilha não têm os pontos mão a mão, porque a
@@ -741,6 +743,39 @@ com cada treino nos mesmos campos que a tela usa (`id`, `data`, tentativas ou da
 
 **O arquivo de histórico não vai para o repositório.** O GitHub do site é público, e o
 histórico é dado pessoal do atleta. Ele é enviado só pela tela, por quem está logado.
+
+### 5.14 Meus Treinos: Volta ao Relógio
+
+O atleta acerta do **1 ao 20, em ordem**, com quantos dardos precisar. Antes de começar ele
+escolhe a área que vale para o treino inteiro:
+
+| Área | Vale como acerto |
+|---|---|
+| **Simples** | Só o simples do número da vez |
+| **Duplos** | Só o duplo do número da vez |
+| **Triplos** | Só o triplo do número da vez |
+
+Qualquer outro lugar é erro, inclusive outra área do número certo (no treino de duplos, o
+simples do 7 é erro). Cada dardo é um toque em **Acertou** ou **Errou**. O acerto passa para o
+próximo número, mesmo no meio da mão. O treino termina no 20º acerto. O resultado é o
+**número de dardos usados**, e quanto menos, melhor: 20 é o mínimo possível. O bull não faz
+parte do treino.
+
+A tela mostra o número da vez em destaque, os dardos usados, quantos números já foram, a %
+de acerto e a média de dardos por número. Embaixo, uma grade de 1 a 20 com quantos dardos
+cada número levou. A mão de 3 dardos aparece só para acompanhar, porque não muda a regra.
+No computador, a tecla **1** é Acertou e a **0** é Errou, também pelo teclado numérico lateral.
+
+O resumo e os gráficos são **separados por área**, porque 30 dardos é ótimo nos triplos e
+fraco nos simples. Eles acompanham a área escolhida para jogar, como no 100 Dardos, e há um
+filtro para olhar outra. Só contam treinos completos. O resumo mostra a média de dardos, o
+melhor treino, a % de acerto e os 3 números mais difíceis. Os gráficos mostram a evolução
+treino a treino, com a média dos últimos 5, e a média de dardos em cada número. O histórico
+lista todos os treinos. Quem começa um treino novo com outro pela metade deixa o antigo
+como "Interrompido".
+
+A sessão guarda só a área e a sequência de dardos (`1` acertou, `0` errou). O número da vez
+não é gravado: é sempre "acertos até agora + 1".
 
 ---
 

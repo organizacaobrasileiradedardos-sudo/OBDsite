@@ -18,6 +18,7 @@
   <nav class="tr-tipos" aria-label="Tipo de treino">
     <button type="button" class="tr-tipo" data-tipo="fechamentos" aria-pressed="true">Fechamentos 121–130</button>
     <button type="button" class="tr-tipo" data-tipo="cem" aria-pressed="false">100 Dardos</button>
+    <button type="button" class="tr-tipo" data-tipo="relogio" aria-pressed="false">Volta ao Relógio</button>
   </nav>
 
   <div id="tr-fech" class="tr-bloco">
@@ -162,6 +163,59 @@
     </div>
   </div>
 
+  <!-- VOLTA AO RELÓGIO -->
+  <div id="tr-rel" class="tr-bloco" hidden>
+    <p class="tr-lede">Acerte do 1 ao 20, em ordem, quantos dardos precisar. Só vale o número da vez, e só na área escolhida: simples, duplo ou triplo. Quanto menos dardos, melhor.</p>
+    <div class="tr-card">
+      <div class="tr-bar">
+        <span class="tr-meta">Área</span>
+        <div class="tr-alvos tr-modos" id="rel-modos" role="group" aria-label="Área que vale"></div>
+        <button class="tr-btn tr-primary tr-dir" type="button" id="rel-novo">Novo treino</button>
+      </div>
+    </div>
+    <div class="tr-card">
+      <div class="tr-status"><div><h2 class="tr-h2" id="rel-tit">—</h2><div class="tr-meta" id="rel-meta">—</div></div><span class="tr-chip" id="rel-chip">—</span></div>
+      <div class="tr-rel-alvo"><span class="tr-pk">Número da vez</span><span class="tr-rel-n" id="rel-alvo">—</span></div>
+      <div class="tr-placar">
+        <div><div class="tr-pk">Dardos</div><div class="tr-pv" id="rel-dardos">—</div></div>
+        <div><div class="tr-pk">Números</div><div class="tr-pv" id="rel-feitos">—</div><div class="tr-ps">de 20</div></div>
+        <div><div class="tr-pk">Acerto</div><div class="tr-pv" id="rel-taxa">—</div></div>
+        <div><div class="tr-pk">Dardos por número</div><div class="tr-pv" id="rel-dpn">—</div></div>
+      </div>
+      <div class="tr-mao-atual"><span class="tr-mao-lab" id="rel-mao-lab">Mão —</span><span id="rel-chips"></span></div>
+      <div class="tr-botoes tr-rel-botoes" id="rel-botoes">
+        <button type="button" class="bT" id="rel-acerto" aria-keyshortcuts="1">Acertou<small id="rel-acerto-s">—</small><kbd class="tr-tecla" aria-hidden="true">1</kbd></button>
+        <button type="button" class="bErro" id="rel-erro" aria-keyshortcuts="0">Errou<small>qualquer outro lugar</small><kbd class="tr-tecla" aria-hidden="true">0</kbd></button>
+      </div>
+      <div class="tr-foot"><span class="tr-meta"><span id="rel-salvo">Um toque por dardo.</span><span class="tr-so-teclado"> Pelo teclado: 1 acertou, 0 errou.</span></span><button class="tr-btn tr-warn" type="button" id="rel-desf">Desfazer último dardo</button></div>
+      <div class="tr-rel-grade" id="rel-grade" aria-label="Dardos usados em cada número"></div>
+    </div>
+    <div class="tr-card">
+      <div class="tr-bar tr-mb">
+        <h2 class="tr-h2 tr-grow">Resumo</h2>
+        <select id="rel-st-modo" class="tr-select tr-auto" aria-label="Área"><option value="S">Simples</option><option value="D">Duplos</option><option value="T">Triplos</option></select>
+        <select id="rel-st-per" class="tr-select tr-auto" aria-label="Período"><option value="0">Desde o início</option><option value="30">Últimos 30 dias</option><option value="t10">Últimos 10 treinos</option></select>
+      </div>
+      <p class="tr-note">Só treinos completos, do 1 ao 20.</p>
+      <div class="tr-tiles">
+        <div class="tr-tile"><div class="tr-pk">Média de dardos</div><div class="tr-tv" id="rs-media">—</div><div class="tr-ps" id="rs-media-s"></div></div>
+        <div class="tr-tile"><div class="tr-pk">Melhor treino</div><div class="tr-tv" id="rs-best">—</div></div>
+        <div class="tr-tile"><div class="tr-pk">Acerto</div><div class="tr-tv" id="rs-taxa">—</div></div>
+        <div class="tr-tile"><div class="tr-pk">Treinos</div><div class="tr-tv" id="rs-n">—</div></div>
+      </div>
+      <p class="tr-note" id="rs-dificeis"></p>
+    </div>
+    <div class="tr-card"><h2 class="tr-h2">Evolução</h2><p class="tr-note">Dardos usados em cada treino completo, na área escolhida. Menos é melhor; a linha escura é a média dos últimos 5.</p><div class="tr-grafico tr-alto" id="rs-g-evol"></div></div>
+    <div class="tr-card"><h2 class="tr-h2">Dardos por número</h2><p class="tr-note">Média de dardos para acertar cada número. Os 3 mais difíceis ficam em vermelho.</p><div class="tr-grafico" id="rs-g-num"></div></div>
+    <div class="tr-card">
+      <h2 class="tr-h2">Histórico</h2>
+      <p class="tr-note">Todos os treinos de Volta ao Relógio, do mais recente.</p>
+      <div class="tr-scroll">
+        <table class="tr-table" id="rs-tab"><thead><tr><th>Data</th><th>Área</th><th>Números</th><th>Dardos</th><th>Acerto</th><th>Situação</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </div>
+
   <details class="tr-card tr-importar" id="tr-importar">
     <summary>Importar histórico de treinos</summary>
     <p class="tr-note">Traga treinos feitos em outro app. Escolha o arquivo <strong>.json</strong> do histórico e toque em Importar. Treinos que já estão aqui não são alterados nem duplicados.</p>
@@ -187,9 +241,11 @@
 {% block jslib %}
 {{ sessoes_fechamentos|json_script:"tr-dados-fechamentos" }}
 {{ sessoes_cem|json_script:"tr-dados-cem" }}
+{{ sessoes_relogio|json_script:"tr-dados-relogio" }}
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="{% static 'js/treinos-graficos.js' %}"></script>
 <script src="{% static 'js/treinos-fechamentos.js' %}"></script>
 <script src="{% static 'js/treinos-cem.js' %}"></script>
+<script src="{% static 'js/treinos-relogio.js' %}"></script>
 <script src="{% static 'js/treinos-importar.js' %}"></script>
 {% endblock %}

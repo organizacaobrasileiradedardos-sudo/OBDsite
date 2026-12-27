@@ -17,6 +17,7 @@ class SessaoTreino(models.Model):
     TIPOS = [
         ('fechamentos', 'Fechamentos 121–130'),
         ('cem', '100 Dardos'),
+        ('relogio', 'Volta ao Relógio'),
     ]
 
     jogador = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sessoes_treino')

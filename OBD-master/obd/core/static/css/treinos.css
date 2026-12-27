@@ -181,6 +181,26 @@
 #tr-app .tr-tile { background: var(--tr-bg); border: 1px solid var(--tr-line); border-radius: var(--tr-r); padding: 10px 12px; }
 #tr-app .tr-tv { font-family: var(--tr-display); font-weight: 700; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; margin-top: 2px; }
 
+/* volta ao relógio */
+#tr-app .tr-rel-alvo { display: flex; align-items: baseline; gap: 12px; margin-top: 12px; }
+#tr-app .tr-rel-n { font-family: var(--tr-display); font-weight: 700; font-size: 72px; line-height: 1; color: var(--tr-green); font-variant-numeric: tabular-nums; }
+#tr-app .tr-rel-botoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#tr-app .tr-rel-botoes button { height: 110px; font-size: 38px; }
+#tr-app .tr-botoes .bErro { background: var(--tr-red-soft); border-color: var(--tr-red); color: var(--tr-red); }
+#tr-app .tr-rel-grade { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+#tr-app .tr-rel-casa { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--tr-line); border-radius: 8px; padding: 5px 0; min-height: 3.2rem; background: var(--tr-panel); }
+#tr-app .tr-rel-casa-n { font-family: var(--tr-display); font-weight: 700; font-size: 18px; line-height: 1.1; color: var(--tr-muted); }
+#tr-app .tr-rel-casa-d { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--tr-muted); min-height: 1em; }
+#tr-app .tr-rel-casa.tr-feito { background: var(--tr-green-soft); border-color: var(--tr-green); }
+#tr-app .tr-rel-casa.tr-feito .tr-rel-casa-n, #tr-app .tr-rel-casa.tr-feito .tr-rel-casa-d { color: var(--tr-green); }
+#tr-app .tr-rel-casa.tr-davez { outline: 3px solid var(--tr-green); outline-offset: -1px; }
+#tr-app .tr-rel-casa.tr-davez .tr-rel-casa-n { color: var(--tr-ink); }
+@media (max-width: 36rem) {
+  #tr-app .tr-rel-n { font-size: 56px; }
+  #tr-app .tr-rel-botoes button { height: 88px; font-size: 30px; }
+  #tr-app .tr-rel-grade { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+}
+
 @media (max-width: 36rem) {
   #tr-app .tr-placar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #tr-app .tr-pv { font-size: 36px; }

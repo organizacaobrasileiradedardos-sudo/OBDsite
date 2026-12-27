@@ -33,6 +33,7 @@ def meus_treinos(request):
     return render(request, 'treinos.html', {
         'sessoes_fechamentos': _sessoes_do_jogador(request.user, 'fechamentos'),
         'sessoes_cem': _sessoes_do_jogador(request.user, 'cem'),
+        'sessoes_relogio': _sessoes_do_jogador(request.user, 'relogio'),
     })
 
 
@@ -83,12 +84,17 @@ def salvar(request):
 # ---------------------------------------------------------------------------
 # O atleta envia um arquivo .json com treinos feitos em outro lugar (o app de treino que
 # o Guilherme usava no Claude, por exemplo). Formato:
-#   {"formato": "obd-meus-treinos", "fechamentos": [sessão, ...], "cem": [sessão, ...]}
+#   {"formato": "obd-meus-treinos", "fechamentos": [...], "cem": [...], "relogio": [...]}
 # Cada sessão tem os mesmos campos que a tela usa. Treino que já existe (mesmo número)
 # é mantido como está: a importação nunca apaga nem substitui o que já foi lançado aqui.
 
 TAMANHO_MAXIMO_IMPORTACAO = 5_000_000
 CODIGOS_DARDO = {'T', 'D', 'S', 'L', 'LD', 'LT', 'R', 'RD', 'RT', 'F'}
+# Volta ao Relógio: 1 a 20 em ordem, só no simples, só no duplo ou só no triplo. Cada dardo
+# é 1 (acertou o número da vez) ou 0 (errou); 20 acertos completam o treino. O limite de
+# dardos só barra arquivo malformado: no triplo, um treino longo passa de 300 dardos.
+MODOS_RELOGIO = {'S', 'D', 'T'}
+DARDOS_MAXIMOS_RELOGIO = 3000
 
 
 def _inteiro(valor, minimo, maximo):
@@ -111,6 +117,13 @@ def _dados_validos(tipo, sessao):
             'andamento': sessao.get('andamento') if isinstance(sessao.get('andamento'), dict) else {},
             'estouros': sessao.get('estouros') if isinstance(sessao.get('estouros'), dict) else {},
         }
+    if tipo == 'relogio':
+        dardos = sessao.get('dardos')
+        if sessao.get('modo') not in MODOS_RELOGIO or not isinstance(dardos, list) \
+                or len(dardos) > DARDOS_MAXIMOS_RELOGIO or any(d not in (0, 1) or isinstance(d, bool) for d in dardos) \
+                or sum(dardos) > 20:
+            return None
+        return {'criadoEm': sessao.get('criadoEm'), 'modo': sessao['modo'], 'dardos': dardos}
     dardos = sessao.get('dardos')
     if not _inteiro(sessao.get('alvo'), 1, 20) or not isinstance(dardos, list) or len(dardos) > 100 \
             or any(d not in CODIGOS_DARDO for d in dardos):
@@ -139,7 +152,7 @@ def importar(request):
 
     criados = existentes = invalidos = 0
     with transaction.atomic():
-        for tipo in ('fechamentos', 'cem'):
+        for tipo in ('fechamentos', 'cem', 'relogio'):
             sessoes = corpo.get(tipo) or []
             if not isinstance(sessoes, list):
                 return _erro('O arquivo não é um histórico de treinos válido.')

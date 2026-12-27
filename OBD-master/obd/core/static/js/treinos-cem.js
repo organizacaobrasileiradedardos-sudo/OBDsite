@@ -16,15 +16,19 @@
   if (!app) return;
 
   // ---------- escolha do tipo de treino ----------
-  const TITULOS = { fechamentos: 'Fechamentos 121–130', cem: '100 Dardos' };
+  // Cada tipo tem o seu bloco na página. O endereço ganha #cem ou #relogio para a página
+  // reabrir no mesmo treino; Fechamentos, o primeiro, fica sem nada.
+  const TITULOS = { fechamentos: 'Fechamentos 121–130', cem: '100 Dardos', relogio: 'Volta ao Relógio' };
+  const BLOCOS = { fechamentos: 'tr-fech', cem: 'tr-cem', relogio: 'tr-rel' };
   function mostrarTipo(tipo) {
+    if (!TITULOS[tipo]) tipo = 'fechamentos';
     app.querySelectorAll('.tr-tipo').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tipo === tipo)));
-    document.getElementById('tr-fech').hidden = tipo !== 'fechamentos';
-    document.getElementById('tr-cem').hidden = tipo !== 'cem';
+    Object.entries(BLOCOS).forEach(([t, id]) => { const b = document.getElementById(id); if (b) b.hidden = t !== tipo; });
     document.getElementById('tr-h1').textContent = TITULOS[tipo];
     if (tipo === 'cem') render();
+    else if (tipo === 'relogio') { if (window.treinosRedesenharRelogio) window.treinosRedesenharRelogio(); }
     else if (window.treinosRedesenharFechamentos) window.treinosRedesenharFechamentos();
-    try { history.replaceState(null, '', tipo === 'cem' ? '#cem' : location.pathname + location.search); } catch (e) { /* sem histórico, tudo bem */ }
+    try { history.replaceState(null, '', tipo === 'fechamentos' ? location.pathname + location.search : '#' + tipo); } catch (e) { /* sem histórico, tudo bem */ }
   }
   app.querySelectorAll('.tr-tipo').forEach((b) => b.addEventListener('click', () => mostrarTipo(b.dataset.tipo)));
 
@@ -317,5 +321,5 @@
 
   window.addEventListener('beforeunload', (e) => { if (pending) { e.preventDefault(); e.returnValue = ''; } });
 
-  mostrarTipo(location.hash === '#cem' ? 'cem' : 'fechamentos');
+  mostrarTipo(location.hash.slice(1));
 })();
