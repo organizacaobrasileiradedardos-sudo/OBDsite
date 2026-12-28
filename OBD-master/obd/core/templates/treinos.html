@@ -8,7 +8,7 @@
 {% block title %} Meus Treinos {% endblock %}
 {% block page %}Meus Treinos{% endblock %}
 {% block content %}
-<div id="tr-app" data-salvar="{% url 'treinos:salvar' %}" data-csrf="{{ csrf_token }}">
+<div id="tr-app" data-salvar="{% url 'treinos:salvar' %}" data-cancelar="{% url 'treinos:cancelar' %}" data-csrf="{{ csrf_token }}">
 
   <header class="tr-head">
     <div class="tr-eyebrow">Meus Treinos</div>
@@ -52,7 +52,8 @@
       <div class="tr-sheet" id="tr-sheet"><div class="tr-empty">Seus treinos aparecem aqui. Para começar um, toque em Novo treino.</div></div>
       <div class="tr-foot">
         <span class="tr-meta" id="tr-salvo"></span>
-        <button class="tr-btn tr-warn" type="button" id="tr-desfazer" disabled>Desfazer última tentativa</button>
+        <span class="tr-acoes"><button class="tr-btn tr-warn" type="button" id="tr-cancelar" hidden>Cancelar treino</button>
+        <button class="tr-btn tr-warn" type="button" id="tr-desfazer" disabled>Desfazer última tentativa</button></span>
       </div>
     </div>
   </section>
@@ -135,7 +136,7 @@
       </div>
       <div class="tr-mao-atual"><span class="tr-mao-lab" id="cem-mao-lab">Mão —</span><span id="cem-chips"></span><span class="tr-mao-pts" id="cem-mao-pts"></span></div>
       <div class="tr-botoes" id="cem-botoes"></div>
-      <div class="tr-foot"><span class="tr-meta"><span id="cem-salvo">Um toque por dardo. Os botões vermelhos marcam o dardo que caiu no vizinho.</span><span class="tr-so-teclado"> Pelo teclado: 1 a 9 na ordem dos botões, 0 para Fora.</span></span><button class="tr-btn tr-warn" type="button" id="cem-desf">Desfazer último dardo</button></div>
+      <div class="tr-foot"><span class="tr-meta"><span id="cem-salvo">Um toque por dardo. Os botões vermelhos marcam o dardo que caiu no vizinho.</span><span class="tr-so-teclado"> Pelo teclado: 1 a 9 na ordem dos botões, 0 para Fora.</span></span><span class="tr-acoes"><button class="tr-btn tr-warn" type="button" id="cem-cancelar" hidden>Cancelar treino</button><button class="tr-btn tr-warn" type="button" id="cem-desf">Desfazer último dardo</button></span></div>
       <div class="tr-maos-grid" id="cem-maos" aria-label="Pontos de cada mão"></div>
     </div>
     <div class="tr-card">
@@ -191,7 +192,7 @@
         <button type="button" class="bT" id="rel-acerto" aria-keyshortcuts="1" data-tecla="Tecla 1">Acertou<small id="rel-acerto-s">—</small><kbd class="tr-tecla" aria-hidden="true">1</kbd></button>
         <button type="button" class="bErro" id="rel-erro" aria-keyshortcuts="0" data-tecla="Tecla 0">Errou<small>qualquer outro lugar</small><kbd class="tr-tecla" aria-hidden="true">0</kbd></button>
       </div>
-      <div class="tr-foot"><span class="tr-meta"><span id="rel-salvo">Um toque por dardo.</span><span class="tr-so-teclado"> Pelo teclado: 1 acertou, 0 errou.</span></span><button class="tr-btn tr-warn" type="button" id="rel-desf">Desfazer último dardo</button></div>
+      <div class="tr-foot"><span class="tr-meta"><span id="rel-salvo">Um toque por dardo.</span><span class="tr-so-teclado"> Pelo teclado: 1 acertou, 0 errou.</span></span><span class="tr-acoes"><button class="tr-btn tr-warn" type="button" id="rel-cancelar" hidden>Cancelar treino</button><button class="tr-btn tr-warn" type="button" id="rel-desf">Desfazer último dardo</button></span></div>
       <div class="tr-rel-grade" id="rel-grade" aria-label="Dardos usados em cada número"></div>
     </div>
     <div class="tr-card">

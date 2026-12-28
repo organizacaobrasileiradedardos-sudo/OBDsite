@@ -76,3 +76,28 @@ def salvar(request):
         defaults={'data': dia, 'dados': dados},
     )
     return JsonResponse({'ok': True})
+
+
+@login_required
+@require_POST
+def cancelar(request):
+    """Apaga uma sessão de treino do jogador logado (botão "Cancelar treino").
+
+    A tela só oferece o botão para o treino em andamento. Como no salvar, o dono vem de
+    `request.user`: ninguém apaga treino de outro jogador. Apagar o que já não existe
+    responde ok, porque o resultado que a tela quer (o treino sumir) já está garantido.
+    """
+    try:
+        corpo = json.loads(request.body)
+    except ValueError:
+        return _erro('Dados em formato inválido.')
+    if not isinstance(corpo, dict):
+        return _erro('Dados em formato inválido.')
+    tipo = corpo.get('tipo')
+    codigo = corpo.get('codigo')
+    if tipo not in TIPOS_VALIDOS:
+        return _erro('Tipo de treino desconhecido.')
+    if not isinstance(codigo, str) or not CODIGO_VALIDO.match(codigo):
+        return _erro('Número de treino inválido.')
+    SessaoTreino.objects.filter(jogador=request.user, tipo=tipo, codigo=codigo).delete()
+    return JsonResponse({'ok': True})

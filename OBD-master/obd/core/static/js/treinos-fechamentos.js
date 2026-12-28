@@ -44,6 +44,7 @@
   treinos.sort((a, b) => (a.id < b.id ? -1 : 1));
   let selId = treinos.length ? treinos[treinos.length - 1].id : null;
   let pending = 0, falhou = false, chain = Promise.resolve();
+  let cancArm = false, cancT;   // botão Cancelar treino (primeiro toque arma, o segundo apaga)
   let kSel = null, kBuf = '';
   const kp = $('#tr-kp');
   const kpAlvo = kp.querySelector('#tr-kp-alvo'), kpVal = kp.querySelector('#tr-kp-val');
@@ -156,6 +157,7 @@
       kp.hidden = true;
       sheet.replaceChildren(el('div', 'tr-empty', 'Ainda não há treinos. Toque em Novo treino para começar o primeiro.'));
       $('#tr-desfazer').disabled = true;
+      $('#tr-cancelar').hidden = true; cancArm = false;
       return;
     }
     const f = fechados(t);
@@ -168,6 +170,13 @@
     $('#tr-desfazer').disabled = !(editavel && t.tentativas.length);
     if (!editavel) desfazerArmado = false;
     $('#tr-desfazer').textContent = desfazerArmado ? 'Toque de novo para desfazer' : 'Desfazer última tentativa';
+    // Cancelar só vale para o treino em andamento: o mais recente, ainda sem os 10 fechados.
+    const cancelavel = editavel && f < 10;
+    if (!cancelavel) cancArm = false;
+    const bc = $('#tr-cancelar');
+    bc.hidden = !cancelavel;
+    bc.textContent = cancArm ? 'Toque de novo para cancelar' : 'Cancelar treino';
+    bc.classList.toggle('tr-cancelar-armado', cancArm);
 
     const proxV = VALORES.find((v) => !fechouValor(t, v));
     if (TOQUE) {
@@ -284,6 +293,28 @@
     treinos.push(t); selId = t.id; save(t);
     toast(`Novo treino iniciado: ${t.id}`);
     renderAll(); focar(121, 0);
+  });
+  // Apaga o treino do servidor, como se nunca tivesse sido começado. Vai pela mesma fila do
+  // salvar, para uma mão ainda a caminho não recriar o treino depois de apagado.
+  const URL_CANCELAR = app.dataset.cancelar;
+  $('#tr-cancelar').addEventListener('click', () => {
+    const t = atual();
+    if (!t || !isLatest(t)) return;
+    if (!cancArm) { cancArm = true; clearTimeout(cancT); cancT = setTimeout(() => { cancArm = false; renderSheet(); }, 4000); renderSheet(); return; }
+    cancArm = false; clearTimeout(cancT);
+    treinos = treinos.filter((x) => x !== t);
+    selId = latest() ? latest().id : null; kSel = null; kp.hidden = true;
+    pending++; savedLine();
+    chain = chain.then(() => fetch(URL_CANCELAR, {
+      method: 'POST', credentials: 'same-origin', redirect: 'manual',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+      body: JSON.stringify({ tipo: 'fechamentos', codigo: t.id }),
+    })).then((r) => {
+      pending--; savedLine();
+      if (!r.ok) toast('Não consegui cancelar no servidor. Se recarregar a página, o treino pode voltar.');
+    }, () => { pending--; savedLine(); toast('Sem conexão. Se recarregar a página, o treino cancelado pode voltar.'); });
+    toast('Treino cancelado. Ele não conta nas suas estatísticas.');
+    renderAll();
   });
   $('#tr-sel').addEventListener('change', (e) => { selId = e.target.value; kSel = null; renderAll(); });
 

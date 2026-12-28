@@ -124,6 +124,7 @@
   function escolherAlvo(n) { alvoSel = n; alvoResumo = n; render(); }
 
   let pending = 0, falhou = false, chain = Promise.resolve();
+  let cancArm = false, cancT;   // botão Cancelar treino (primeiro toque arma, o segundo apaga)
   function save(t) {
     const body = JSON.stringify({ tipo: 'cem', codigo: t.id, data: t.data, dados: { criadoEm: t.criadoEm, alvo: t.alvo, viz: t.viz, dardos: t.dardos } });
     pending++; linhaSalvo();
@@ -219,6 +220,34 @@
     marcar(c);
   });
 
+  // ---------- cancelar o treino em andamento ----------
+  // Apaga o treino do servidor, como se nunca tivesse sido começado: não entra no resumo,
+  // nos gráficos nem no histórico. Pede um segundo toque, como o Desfazer. Vai pela mesma
+  // fila do salvar, para um dardo ainda a caminho não recriar o treino depois de apagado.
+  const URL_CANCELAR = app.dataset.cancelar;
+  $('#cem-cancelar').addEventListener('click', () => {
+    const t = atual();
+    if (!t) return;
+    if (!cancArm) {
+      cancArm = true; clearTimeout(cancT);
+      cancT = setTimeout(() => { cancArm = false; render(); }, 4000);
+      render(); return;
+    }
+    cancArm = false; clearTimeout(cancT);
+    sessoes = sessoes.filter((x) => x !== t);
+    pending++; linhaSalvo();
+    chain = chain.then(() => fetch(URL_CANCELAR, {
+      method: 'POST', credentials: 'same-origin', redirect: 'manual',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+      body: JSON.stringify({ tipo: 'cem', codigo: t.id }),
+    })).then((r) => {
+      pending--; linhaSalvo();
+      if (!r.ok) toast('Não consegui cancelar no servidor. Se recarregar a página, o treino pode voltar.');
+    }, () => { pending--; linhaSalvo(); toast('Sem conexão. Se recarregar a página, o treino cancelado pode voltar.'); });
+    toast('Treino cancelado. Ele não conta nas suas estatísticas.');
+    render();
+  });
+
   // ---------- lançamento ----------
   function renderLanc() {
     const t = atual();
@@ -274,6 +303,11 @@
       return b;
     }));
     $('#cem-desf').disabled = !(show && show.dardos.length);
+    const bc = $('#cem-cancelar');
+    if (!t) cancArm = false;
+    bc.hidden = !t;
+    bc.textContent = cancArm ? 'Toque de novo para cancelar' : 'Cancelar treino';
+    bc.classList.toggle('tr-cancelar-armado', cancArm);
 
     // grade com os pontos de cada mão
     const maos = r ? r.maos : [];

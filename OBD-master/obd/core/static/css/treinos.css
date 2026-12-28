@@ -65,6 +65,9 @@
 #tr-app .tr-chip.tr-run { background: var(--tr-red-soft); color: var(--tr-red); }
 #tr-app .tr-status { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
 #tr-app .tr-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-top: 12px; }
+#tr-app .tr-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+#tr-app .tr-acoes [hidden] { display: none; }
+#tr-app .tr-cancelar-armado { background: var(--tr-red); color: #fff; }
 #tr-app .tr-empty { color: var(--tr-muted); font-size: 14px; padding: 24px 0; text-align: center; }
 
 /* folha de lançamento: valor + 5 mãos + resultado */

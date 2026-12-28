@@ -56,6 +56,7 @@
   let modoResumo = modoSel;
 
   let pending = 0, falhou = false, chain = Promise.resolve();
+  let cancArm = false, cancT;   // botão Cancelar treino (primeiro toque arma, o segundo apaga)
   function save(t) {
     const body = JSON.stringify({ tipo: 'relogio', codigo: t.id, data: t.data, dados: { criadoEm: t.criadoEm, modo: t.modo, dardos: t.dardos } });
     pending++; linhaSalvo();
@@ -143,6 +144,34 @@
     marcar(k === '1');
   });
 
+  // ---------- cancelar o treino em andamento ----------
+  // Apaga o treino do servidor, como se nunca tivesse sido começado: não entra no resumo,
+  // nos gráficos nem no histórico. Pede um segundo toque, como o Desfazer. Vai pela mesma
+  // fila do salvar, para um dardo ainda a caminho não recriar o treino depois de apagado.
+  const URL_CANCELAR = app.dataset.cancelar;
+  $('#rel-cancelar').addEventListener('click', () => {
+    const t = atual();
+    if (!t) return;
+    if (!cancArm) {
+      cancArm = true; clearTimeout(cancT);
+      cancT = setTimeout(() => { cancArm = false; render(); }, 4000);
+      render(); return;
+    }
+    cancArm = false; clearTimeout(cancT);
+    sessoes = sessoes.filter((x) => x !== t);
+    pending++; linhaSalvo();
+    chain = chain.then(() => fetch(URL_CANCELAR, {
+      method: 'POST', credentials: 'same-origin', redirect: 'manual',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+      body: JSON.stringify({ tipo: 'relogio', codigo: t.id }),
+    })).then((r) => {
+      pending--; linhaSalvo();
+      if (!r.ok) toast('Não consegui cancelar no servidor. Se recarregar a página, o treino pode voltar.');
+    }, () => { pending--; linhaSalvo(); toast('Sem conexão. Se recarregar a página, o treino cancelado pode voltar.'); });
+    toast('Treino cancelado. Ele não conta nas suas estatísticas.');
+    render();
+  });
+
   // ---------- lançamento ----------
   function renderLanc() {
     const t = atual();
@@ -173,6 +202,11 @@
     $('#rel-acerto').disabled = !t;
     $('#rel-erro').disabled = !t;
     $('#rel-desf').disabled = !(show && show.dardos.length);
+    const bc = $('#rel-cancelar');
+    if (!t) cancArm = false;
+    bc.hidden = !t;
+    bc.textContent = cancArm ? 'Toque de novo para cancelar' : 'Cancelar treino';
+    bc.classList.toggle('tr-cancelar-armado', cancArm);
 
     // grade 1–20: dardos usados em cada número; o da vez fica destacado
     $('#rel-grade').replaceChildren(...Array.from({ length: NUMEROS }, (_, i) => {

@@ -560,6 +560,7 @@
             <tr><td><code>…/player/profile/view/</code></td><td><code>config</code></td><td><code>profile_view.html</code></td></tr>
             <tr><td><code>/dashboard/treinos/</code></td><td><code>meus_treinos</code></td><td><code>treinos.html</code></td></tr>
             <tr><td><code>/dashboard/treinos/salvar/</code></td><td><code>salvar</code></td><td>— (a tela grava cada mão por aqui)</td></tr>
+            <tr><td><code>/dashboard/treinos/cancelar/</code></td><td><code>cancelar</code></td><td>— (botão “Cancelar treino”: apaga o treino em andamento)</td></tr>
             <tr><td><code>/inscricoes/minhas/</code></td><td><code>minhas_inscricoes</code></td><td><code>minhas_inscricoes.html</code></td></tr>
             <tr><td><code>/inscricoes/evento/&lt;pk&gt;/inscrever/</code></td><td><code>inscrever</code></td><td>— (botão “Inscrever-me”)</td></tr>
             <tr><td><code>/inscricoes/evento/&lt;pk&gt;/cancelar/</code></td><td><code>cancelar</code></td><td>— (botão “Cancelar”)</td></tr>
@@ -578,6 +579,15 @@
         desenhos em SVG feitos para o site, em <code>core/templates/_treinos_capas.html</code>. Treino
         novo ganha card novo ali. Cada atleta só vê e só grava os treinos dele: o dono da sessão vem sempre do login,
         nunca do que o navegador manda.</p>
+
+      <p><strong>Cancelar treino:</strong> o treino em andamento tem o botão <em>Cancelar treino</em>, ao
+        lado do <em>Desfazer</em>, que pede um segundo toque para confirmar. Vale no meio do treino ou logo
+        depois de tocar em <em>Novo treino</em>, antes do primeiro dardo. O treino é <strong>apagado</strong>
+        do servidor (<code>/dashboard/treinos/cancelar/</code>), como se nunca tivesse começado, e não entra
+        no resumo, nos gráficos nem no histórico. Treino concluído não tem o botão. No Fechamentos, só o
+        treino mais recente, ainda sem os 10 valores fechados, pode ser cancelado. Se havia um treino
+        anterior interrompido, ele volta a ser o treino em andamento, como era antes do <em>Novo
+        treino</em>.</p>
 
       <p><strong>Minhas Inscrições</strong> (item do menu lateral) lista os torneios em que o jogador se
         inscreveu pelo site, com a situação do pagamento, e deixa cancelar enquanto vale (ver 5.16).</p>

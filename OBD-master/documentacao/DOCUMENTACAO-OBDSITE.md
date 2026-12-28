@@ -130,6 +130,7 @@ exclusivo para usuários logados. Crie seu login ou faça o login"*. Ver seção
 | `/dashboard/profiles/dashboard/player/profile/view/` | `profiles.config` | `profile_view.html` |
 | `/dashboard/treinos/` | `treinos.meus_treinos` | `treinos.html` |
 | `/dashboard/treinos/salvar/` | `treinos.salvar` | — (a tela grava cada mão por aqui) |
+| `/dashboard/treinos/cancelar/` | `treinos.cancelar` | — (botão "Cancelar treino": apaga o treino em andamento) |
 | `/inscricoes/minhas/` | `inscricoes.minhas_inscricoes` | `minhas_inscricoes.html` |
 | `/inscricoes/evento/<pk>/inscrever/` | `inscricoes.inscrever` | — (botão "Inscrever-me") |
 | `/inscricoes/evento/<pk>/cancelar/` | `inscricoes.cancelar` | — (botão "Cancelar") |
@@ -156,6 +157,14 @@ as abas para trocar de treino direto. O endereço guarda o treino aberto (`#fech
 em `core/templates/_treinos_capas.html`. Treino novo ganha card novo ali. Cada atleta só vê
 e só grava os treinos dele: o dono da sessão vem sempre do login, nunca do que o navegador
 manda.
+
+**Cancelar treino:** o treino em andamento tem o botão *Cancelar treino*, ao lado do
+*Desfazer*, que pede um segundo toque para confirmar. Vale no meio do treino ou logo depois
+de tocar em *Novo treino*, antes do primeiro dardo. O treino é **apagado** do servidor
+(`/dashboard/treinos/cancelar/`), como se nunca tivesse começado, e não entra no resumo, nos
+gráficos nem no histórico. Treino concluído não tem o botão. No Fechamentos, só o treino mais
+recente, ainda sem os 10 valores fechados, pode ser cancelado. Se havia um treino anterior
+interrompido, ele volta a ser o treino em andamento, como era antes do *Novo treino*.
 
 ### 3.4 Área do administrador
 
