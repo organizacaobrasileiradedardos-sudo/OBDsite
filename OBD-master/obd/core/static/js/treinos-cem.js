@@ -268,6 +268,7 @@
       b.append(lab, el('small', '', sub));
       const k = el('kbd', 'tr-tecla', TECLA_DO_CODIGO[c]); k.setAttribute('aria-hidden', 'true'); b.append(k);
       b.setAttribute('aria-keyshortcuts', TECLA_DO_CODIGO[c]);
+      b.dataset.tecla = `Tecla ${TECLA_DO_CODIGO[c]}`;   // balão ao passar o mouse (treinos.css)
       b.disabled = !t;
       b.addEventListener('click', () => marcar(c));
       return b;

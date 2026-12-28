@@ -169,6 +169,11 @@
 @media (hover: hover) and (pointer: fine) {
   #tr-app .tr-botoes .tr-tecla { display: block; position: absolute; top: 6px; left: 8px; font-family: var(--tr-body); font-size: 12px; font-weight: 700; line-height: 1; padding: 3px 6px; border-radius: 5px; border: 1px solid currentColor; background: transparent; color: inherit; opacity: .7; box-shadow: none; }
   #tr-app .tr-so-teclado { display: inline; }
+  /* Balão "Tecla X" ao passar o mouse. O texto vem do data-tecla do botão. */
+  #tr-app .tr-botoes button[data-tecla]::after { content: attr(data-tecla); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translate(-50%, 4px); background: #1f2937; color: #fff; font-family: var(--tr-body); font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap; padding: 6px 10px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.25); pointer-events: none; opacity: 0; transition: opacity .12s, transform .12s; z-index: 5; }
+  #tr-app .tr-botoes button[data-tecla]::before { content: ''; position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top-color: #1f2937; border-bottom: 0; pointer-events: none; opacity: 0; transition: opacity .12s; z-index: 5; }
+  #tr-app .tr-botoes button[data-tecla]:hover:not(:disabled)::after { opacity: 1; transform: translate(-50%, 0); }
+  #tr-app .tr-botoes button[data-tecla]:hover:not(:disabled)::before { opacity: 1; }
 }
 #tr-app .tr-botoes button:disabled { opacity: .35; cursor: not-allowed; }
 #tr-app .tr-maos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr)); gap: 4px; margin-top: 12px; }
