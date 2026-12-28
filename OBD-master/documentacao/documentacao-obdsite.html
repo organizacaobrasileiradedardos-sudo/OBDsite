@@ -1328,29 +1328,34 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
 
       <h3><span class="n">5.14</span>Meus Treinos: Volta ao Relógio</h3>
 
-      <p>O atleta acerta do <strong>1 ao 20, em ordem</strong>, com quantos dardos precisar. Antes de
+      <p>O atleta acerta do <strong>1 ao 20, em ordem, e fecha no bull</strong>, com quantos dardos precisar. Antes de
         começar ele escolhe a área que vale para o treino inteiro:</p>
 
       <div class="tbl">
         <table>
           <thead><tr><th>Área</th><th>Vale como acerto</th></tr></thead>
           <tbody>
-            <tr><td><strong>Simples</strong></td><td>Só o simples do número da vez</td></tr>
-            <tr><td><strong>Duplos</strong></td><td>Só o duplo do número da vez</td></tr>
-            <tr><td><strong>Triplos</strong></td><td>Só o triplo do número da vez</td></tr>
+            <tr><td><strong>Simples</strong></td><td>Só o simples do número da vez. No bull, vale o de fora (25) ou o de dentro (50)</td></tr>
+            <tr><td><strong>Duplos</strong></td><td>Só o duplo do número da vez. No bull, só o bullseye (50)</td></tr>
+            <tr><td><strong>Triplos</strong></td><td>Só o triplo do número da vez. No bull, só o bullseye (50), porque não existe triplo no bull</td></tr>
           </tbody>
         </table>
       </div>
 
       <p>Qualquer outro lugar é erro, inclusive outra área do número certo (no treino de duplos, o
         simples do 7 é erro). Cada dardo é um toque em <strong>Acertou</strong> ou <strong>Errou</strong>.
-        O acerto passa para o próximo número, mesmo no meio da mão. O treino termina no 20º acerto. O
-        resultado é o <strong>número de dardos usados</strong>, e quanto menos, melhor: 20 é o mínimo
-        possível. O bull não faz parte do treino.</p>
+        O acerto passa para o próximo número, mesmo no meio da mão. O treino termina no acerto do bull, o 21º
+        alvo. O resultado é o <strong>número de dardos usados</strong>, e quanto menos, melhor: 21 é o
+        mínimo possível.</p>
+
+      <p><strong>O bull entrou em 28/12/2026.</strong> Os treinos começados antes não têm o bull:
+        continuam com 20 alvos e não viram incompletos. No histórico eles aparecem como “(sem bull)”. O
+        resumo e os gráficos comparam só treinos com o bull, para não misturar voltas de tamanhos
+        diferentes.</p>
 
       <p>A tela mostra o número da vez em destaque, os dardos usados, quantos números já foram, a % de
-        acerto e a média de dardos por número. Embaixo, uma grade de 1 a 20 com quantos dardos cada
-        número levou. A mão de 3 dardos aparece só para acompanhar, porque não muda a regra. No
+        acerto e a média de dardos por número. Embaixo, uma grade de 1 a 20, mais o bull numa linha
+        inteira, com quantos dardos cada alvo levou. A mão de 3 dardos aparece só para acompanhar, porque não muda a regra. No
         computador, a tecla <strong>1</strong> é Acertou e a <strong>0</strong> é Errou, também pelo
         teclado numérico lateral.</p>
 
@@ -1362,7 +1367,7 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
         os treinos. Quem começa um treino novo com outro pela metade deixa o antigo como
         “Interrompido”.</p>
 
-      <p>A sessão guarda só a área e a sequência de dardos (<code>1</code> acertou, <code>0</code>
+      <p>A sessão guarda a área, a marca <code>bull: true</code> (treinos com o bull) e a sequência de dardos (<code>1</code> acertou, <code>0</code>
         errou). O número da vez não é gravado: é sempre “acertos até agora + 1”.</p>
 
       <h3><span class="n">5.15</span>Temporadas do Order of Merit e do Ranking Nacional</h3>

@@ -1,11 +1,17 @@
 /*
  * Meus Treinos — Volta ao Relógio (Around the Clock)
  *
- * Acertar do 1 ao 20, em ordem, na área escolhida para o treino inteiro:
+ * Acertar do 1 ao 20, em ordem, e depois o bull, na área escolhida para o treino inteiro:
  *   S  só o simples do número   D  só o duplo   T  só o triplo
+ * O 21º alvo é o bull: nos simples vale o bull de fora (25) ou o de dentro (50); nos
+ * duplos e triplos só o bullseye (50), porque não existe triplo no bull.
  * Cada dardo é 1 (acertou o número da vez) ou 0 (errou). O número da vez é sempre
- * "acertos até agora + 1", então a sessão guarda só a sequência de dardos. 20 acertos
- * completam o treino. Mão = 3 dardos, só para mostrar o andamento.
+ * "acertos até agora + 1", então a sessão guarda só a sequência de dardos. Acertar todos
+ * os alvos completa o treino. Mão = 3 dardos, só para mostrar o andamento.
+ *
+ * O bull entrou em 28/12/2026. Treinos começados antes não têm o campo `bull` e continuam
+ * com 20 alvos: assim nenhum treino já concluído vira incompleto. O resumo e os gráficos
+ * comparam só treinos com o bull, para não misturar voltas de tamanhos diferentes.
  *
  * A sessão é enviada ao servidor a cada dardo (views.salvar, tipo "relogio").
  */
@@ -15,6 +21,8 @@
   if (!app || !bloco) return;
 
   const NUMEROS = 20;
+  const BULL = NUMEROS + 1;   // posição do bull na volta
+  const totalAlvos = (s) => (s && s.bull ? BULL : NUMEROS);
   const MODOS = { S: { nome: 'Simples', curto: 'simples', pre: '' }, D: { nome: 'Duplos', curto: 'duplo', pre: 'D' }, T: { nome: 'Triplos', curto: 'triplo', pre: 'T' } };
   const URL_SALVAR = app.dataset.salvar;
   const CSRF = app.dataset.csrf;
@@ -30,7 +38,9 @@
   const idLabel = (id) => { const d = idDate(id); return d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}` : String(id); };
   const nowId = () => { const d = new Date(); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`; };
   const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-  const rotulo = (modo, n) => `${MODOS[modo].pre}${n}`;
+  const rotulo = (modo, n) => (n === BULL ? (modo === 'S' ? 'Bull' : 'Bullseye') : `${MODOS[modo].pre}${n}`);
+  // Texto completo do bull, para quem não sabe o que vale.
+  const rotuloLongo = (modo, n) => (n === BULL ? (modo === 'S' ? 'Bull (25 ou 50)' : 'Bullseye (50)') : rotulo(modo, n));
   let toastT;
   const toast = (m) => { const t = document.getElementById('tr-toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2400); };
 
@@ -40,7 +50,7 @@
     const porNumero = [];   // porNumero[i] = dardos usados no número i+1 (o último pode estar em andamento)
     let usados = 0, acertos = 0;
     ds.forEach((d) => { usados++; if (d === 1) { porNumero.push(usados); usados = 0; acertos++; } });
-    const completo = acertos >= NUMEROS;
+    const completo = acertos >= totalAlvos(s);
     return { n: ds.length, acertos, completo, porNumero, emAndamento: completo ? 0 : usados, alvo: completo ? null : acertos + 1, taxa: ds.length ? acertos / ds.length : null };
   }
 
@@ -58,7 +68,7 @@
   let pending = 0, falhou = false, chain = Promise.resolve();
   let cancArm = false, cancT;   // botão Cancelar treino (primeiro toque arma, o segundo apaga)
   function save(t) {
-    const body = JSON.stringify({ tipo: 'relogio', codigo: t.id, data: t.data, dados: { criadoEm: t.criadoEm, modo: t.modo, dardos: t.dardos } });
+    const body = JSON.stringify({ tipo: 'relogio', codigo: t.id, data: t.data, dados: { criadoEm: t.criadoEm, modo: t.modo, bull: !!t.bull, dardos: t.dardos } });
     pending++; linhaSalvo();
     chain = chain.then(() => fetch(URL_SALVAR, {
       method: 'POST', credentials: 'same-origin', redirect: 'manual',
@@ -98,8 +108,8 @@
     novoArm = false; clearTimeout(novoT); $('#rel-novo').textContent = 'Novo treino';
     modoResumo = modoSel;
     // Treino aberto e ainda sem dardo: só troca a área, em vez de deixar um treino vazio.
-    if (a && !a.dardos.length) { a.modo = modoSel; save(a); render(); return; }
-    const t = { id: nowId(), data: hoje(), criadoEm: new Date().toISOString(), modo: modoSel, dardos: [] };
+    if (a && !a.dardos.length) { a.modo = modoSel; a.bull = true; save(a); render(); return; }
+    const t = { id: nowId(), data: hoje(), criadoEm: new Date().toISOString(), modo: modoSel, bull: true, dardos: [] };
     if (sessoes.some((x) => x.id === t.id)) return;
     sessoes.push(t); save(t);
     toast(`Novo treino: Volta ao Relógio nos ${MODOS[modoSel].nome.toLowerCase()}`);
@@ -181,11 +191,12 @@
     $('#rel-tit').textContent = t ? `Treino nos ${MODOS[t.modo].nome.toLowerCase()}` : show ? `Último treino: ${MODOS[show.modo].nome.toLowerCase()}` : 'Nenhum treino ainda';
     $('#rel-meta').textContent = show ? idLabel(show.id) : 'Escolha a área e toque em Novo treino.';
     const chip = $('#rel-chip');
-    chip.textContent = !show ? '—' : r.completo ? `Concluído · ${r.n} dardos` : `Em andamento · ${r.acertos}/20`;
+    chip.textContent = !show ? '—' : r.completo ? `Concluído · ${r.n} dardos` : `Em andamento · ${r.acertos}/${totalAlvos(show)}`;
     chip.className = 'tr-chip' + (show ? (r.completo ? ' tr-ok' : ' tr-run') : '');
     $('#rel-alvo').textContent = t ? rotulo(t.modo, r.alvo) : r && r.completo ? '✓' : '—';
     $('#rel-dardos').textContent = r ? String(r.n) : '0';
     $('#rel-feitos').textContent = r ? String(r.acertos) : '0';
+    $('#rel-feitos-s').textContent = `de ${show ? totalAlvos(show) : BULL}`;
     $('#rel-taxa').textContent = r && r.n ? pct0(r.taxa) : '—';
     $('#rel-dpn').textContent = r && r.acertos ? dec(r.porNumero.reduce((a, b) => a + b, 0) / r.acertos) : '—';
 
@@ -198,7 +209,7 @@
       return el('span', 'tr-dchip' + (d === 1 ? ' T' : d === 0 ? ' F' : ''), d === 1 ? '✓' : d === 0 ? '✗' : '·');
     }));
 
-    $('#rel-acerto-s').textContent = t ? `no ${rotulo(t.modo, r.alvo)}` : MODOS[modo].curto;
+    $('#rel-acerto-s').textContent = t ? `no ${rotuloLongo(t.modo, r.alvo)}` : MODOS[modo].curto;
     $('#rel-acerto').disabled = !t;
     $('#rel-erro').disabled = !t;
     $('#rel-desf').disabled = !(show && show.dardos.length);
@@ -208,13 +219,16 @@
     bc.textContent = cancArm ? 'Toque de novo para cancelar' : 'Cancelar treino';
     bc.classList.toggle('tr-cancelar-armado', cancArm);
 
-    // grade 1–20: dardos usados em cada número; o da vez fica destacado
-    $('#rel-grade').replaceChildren(...Array.from({ length: NUMEROS }, (_, i) => {
+    // grade 1–20 e o bull: dardos usados em cada alvo; o da vez fica destacado. Sem treino
+    // aberto, a grade segue o último treino (com ou sem bull) ou, sem nenhum, a regra nova.
+    const grade = t || show;
+    const qtd = grade ? totalAlvos(grade) : BULL;
+    $('#rel-grade').replaceChildren(...Array.from({ length: qtd }, (_, i) => {
       const n = i + 1;
       const feito = r && i < r.porNumero.length;
       const daVez = t && n === r.alvo;
-      const c = el('div', 'tr-rel-casa' + (feito ? ' tr-feito' : '') + (daVez ? ' tr-davez' : ''));
-      c.append(el('span', 'tr-rel-casa-n', rotulo(modo, n)), el('span', 'tr-rel-casa-d', feito ? String(r.porNumero[i]) : daVez && r.emAndamento ? `${r.emAndamento}…` : ''));
+      const c = el('div', 'tr-rel-casa' + (n === BULL ? ' tr-rel-bull' : '') + (feito ? ' tr-feito' : '') + (daVez ? ' tr-davez' : ''));
+      c.append(el('span', 'tr-rel-casa-n', n === BULL ? rotuloLongo(modo, n) : rotulo(modo, n)), el('span', 'tr-rel-casa-d', feito ? String(r.porNumero[i]) : daVez && r.emAndamento ? `${r.emAndamento}…` : ''));
       c.title = feito ? `${rotulo(modo, n)}: ${r.porNumero[i]} dardo(s)` : daVez ? `${rotulo(modo, n)}: número da vez` : rotulo(modo, n);
       return c;
     }));
@@ -227,7 +241,7 @@
   function renderResumo() {
     stModo.value = modoResumo;
     const modo = modoResumo;
-    let ss = sessoes.filter((s) => s.modo === modo && resumo(s).completo);
+    let ss = sessoes.filter((s) => s.modo === modo && s.bull && resumo(s).completo);
     if (stPer.value === 't10') ss = ss.slice(-10);
     else if (+stPer.value > 0) { const d = new Date(); d.setDate(d.getDate() - +stPer.value); const lim = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; ss = ss.filter((s) => s.data >= lim); }
     const rs = ss.map((s) => ({ s, r: resumo(s) }));
@@ -235,10 +249,10 @@
     $('#rs-media').textContent = rs.length ? dec(totDardos / rs.length) : '—';
     $('#rs-media-s').textContent = rs.length > 1 ? `último treino: ${rs[rs.length - 1].r.n}` : '';
     $('#rs-best').textContent = rs.length ? String(Math.min(...rs.map((x) => x.r.n))) : '—';
-    $('#rs-taxa').textContent = totDardos ? pct(rs.length * NUMEROS / totDardos) : '—';
+    $('#rs-taxa').textContent = totDardos ? pct(rs.length * BULL / totDardos) : '—';
     $('#rs-n').textContent = String(rs.length);
 
-    const porNum = Array.from({ length: NUMEROS }, (_, i) => {
+    const porNum = Array.from({ length: BULL }, (_, i) => {
       const v = rs.length ? rs.reduce((a, x) => a + x.r.porNumero[i], 0) / rs.length : 0;
       return { n: i + 1, lab: rotulo(modo, i + 1), v };
     });
@@ -267,7 +281,7 @@
     $('#rs-tab tbody').replaceChildren(...sessoes.filter((s) => s.dardos.length).slice().reverse().map((s) => {
       const r = resumo(s);
       const tr = document.createElement('tr');
-      [dataBR(s.data), MODOS[s.modo].nome, `${r.acertos}/20`, String(r.n), pct0(r.taxa), r.completo ? 'Concluído' : s === atual() ? 'Em andamento' : 'Interrompido']
+      [dataBR(s.data), MODOS[s.modo].nome + (s.bull ? '' : ' (sem bull)'), `${r.acertos}/${totalAlvos(s)}`, String(r.n), pct0(r.taxa), r.completo ? 'Concluído' : s === atual() ? 'Em andamento' : 'Interrompido']
         .forEach((v) => tr.appendChild(el('td', '', v)));
       return tr;
     }));

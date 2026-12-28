@@ -224,6 +224,8 @@
 #tr-app .tr-rel-casa.tr-feito .tr-rel-casa-n, #tr-app .tr-rel-casa.tr-feito .tr-rel-casa-d { color: var(--tr-green); }
 #tr-app .tr-rel-casa.tr-davez { outline: 3px solid var(--tr-green); outline-offset: -1px; }
 #tr-app .tr-rel-casa.tr-davez .tr-rel-casa-n { color: var(--tr-ink); }
+/* O bull fecha a volta numa linha inteira, embaixo dos 20 números. */
+#tr-app .tr-rel-casa.tr-rel-bull { grid-column: 1 / -1; }
 @media (max-width: 36rem) {
   #tr-app .tr-rel-n { font-size: 56px; }
   #tr-app .tr-rel-botoes button { height: 88px; font-size: 30px; }

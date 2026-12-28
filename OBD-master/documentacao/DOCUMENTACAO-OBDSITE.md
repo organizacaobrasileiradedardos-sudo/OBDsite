@@ -791,24 +791,27 @@ histórico é dado pessoal do atleta.
 
 ### 5.14 Meus Treinos: Volta ao Relógio
 
-O atleta acerta do **1 ao 20, em ordem**, com quantos dardos precisar. Antes de começar ele
+O atleta acerta do **1 ao 20, em ordem, e fecha no bull**, com quantos dardos precisar. Antes de começar ele
 escolhe a área que vale para o treino inteiro:
 
 | Área | Vale como acerto |
 |---|---|
-| **Simples** | Só o simples do número da vez |
-| **Duplos** | Só o duplo do número da vez |
-| **Triplos** | Só o triplo do número da vez |
+| **Simples** | Só o simples do número da vez. No bull, vale o de fora (25) ou o de dentro (50) |
+| **Duplos** | Só o duplo do número da vez. No bull, só o bullseye (50) |
+| **Triplos** | Só o triplo do número da vez. No bull, só o bullseye (50), porque não existe triplo no bull |
 
 Qualquer outro lugar é erro, inclusive outra área do número certo (no treino de duplos, o
 simples do 7 é erro). Cada dardo é um toque em **Acertou** ou **Errou**. O acerto passa para o
-próximo número, mesmo no meio da mão. O treino termina no 20º acerto. O resultado é o
-**número de dardos usados**, e quanto menos, melhor: 20 é o mínimo possível. O bull não faz
-parte do treino.
+próximo número, mesmo no meio da mão. O treino termina no acerto do bull, o 21º alvo. O
+resultado é o **número de dardos usados**, e quanto menos, melhor: 21 é o mínimo possível.
+
+**O bull entrou em 28/12/2026.** Os treinos começados antes não têm o bull: continuam com 20
+alvos e não viram incompletos. No histórico eles aparecem como "(sem bull)". O resumo e os
+gráficos comparam só treinos com o bull, para não misturar voltas de tamanhos diferentes.
 
 A tela mostra o número da vez em destaque, os dardos usados, quantos números já foram, a %
-de acerto e a média de dardos por número. Embaixo, uma grade de 1 a 20 com quantos dardos
-cada número levou. A mão de 3 dardos aparece só para acompanhar, porque não muda a regra.
+de acerto e a média de dardos por número. Embaixo, uma grade de 1 a 20, mais o bull numa linha
+inteira, com quantos dardos cada alvo levou. A mão de 3 dardos aparece só para acompanhar, porque não muda a regra.
 No computador, a tecla **1** é Acertou e a **0** é Errou, também pelo teclado numérico lateral.
 
 O resumo e os gráficos são **separados por área**, porque 30 dardos é ótimo nos triplos e
@@ -819,7 +822,8 @@ treino a treino, com a média dos últimos 5, e a média de dardos em cada núme
 lista todos os treinos. Quem começa um treino novo com outro pela metade deixa o antigo
 como "Interrompido".
 
-A sessão guarda só a área e a sequência de dardos (`1` acertou, `0` errou). O número da vez
+A sessão guarda a área, a marca `bull: true` (treinos com o bull) e a sequência de dardos
+(`1` acertou, `0` errou). O número da vez
 não é gravado: é sempre "acertos até agora + 1".
 
 ### 5.15 Temporadas do Order of Merit e do Ranking Nacional
