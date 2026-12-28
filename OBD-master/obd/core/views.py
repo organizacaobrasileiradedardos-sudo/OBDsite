@@ -369,6 +369,8 @@ def events_list(request):
     calendar_events = []
     for idx, event in enumerate(upcoming_events):
         flyer_url = event.flyer.url if event.flyer else None
+        pagina = reverse('event_detail', args=[event.pk])
+        abertas = event.inscricoes_abertas
         event_color = EVENT_COLOR_PALETTE[idx % len(EVENT_COLOR_PALETTE)]
 
         if event.end_date and event.end_date.date() > event.event_date.date():
@@ -387,7 +389,9 @@ def events_list(request):
                     'extendedProps': {
                         'location': event.location,
                         'description': event.description,
-                        'flyer': flyer_url
+                        'flyer': flyer_url,
+                        'pagina': pagina,
+                        'inscricoes': abertas,
                     }
                 })
                 current_date += timedelta(days=1)
@@ -404,12 +408,15 @@ def events_list(request):
                 'extendedProps': {
                     'location': event.location,
                     'description': event.description,
-                    'flyer': flyer_url
+                    'flyer': flyer_url,
+                    'pagina': pagina,
+                    'inscricoes': abertas,
                 }
             })
     
     context = {
         'upcoming_events': upcoming_events,
+        'inscricoes_abertas': [e for e in upcoming_events if e.inscricoes_abertas],
         'past_events': past_events,
         'calendar_events_json': json.dumps(calendar_events, cls=DjangoJSONEncoder),
     }

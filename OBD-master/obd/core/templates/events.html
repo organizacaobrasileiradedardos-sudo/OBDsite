@@ -130,6 +130,12 @@
         padding-bottom: 10px;
     }
 
+    .card.ins-aberta { background: #fff; color: #1f2937; }
+    .card.ins-aberta .text-muted { color: #6b7280 !important; }
+    .ins-aberta { border: 0; border-left: 5px solid #b91d47; box-shadow: 0 2px 8px rgba(0,0,0,.08); transition: transform .15s; }
+    .ins-aberta:hover { transform: translateY(-2px); }
+    .ins-aberta h3 { color: #1f2937; }
+
     .empty-state {
         color: #6c757d;
         text-align: center;
@@ -159,6 +165,28 @@
         </div>
     </div>
 
+    {% if inscricoes_abertas %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="h4 fw-bold mb-3"><i class="bi bi-pencil-square text-dartboard-red"></i> Inscrições abertas</h2>
+            <div class="row g-3">
+                {% for e in inscricoes_abertas %}
+                <div class="col-md-6 col-lg-4">
+                    <a href="{% url 'event_detail' e.pk %}" class="card h-100 text-decoration-none ins-aberta">
+                        <div class="card-body">
+                            <h3 class="h6 fw-bold mb-1">{{ e.title }}</h3>
+                            <div class="small text-muted mb-2"><i class="bi bi-calendar3"></i> {{ e.event_date|date:"d/m/Y" }} · <i class="bi bi-geo-alt"></i> {{ e.location }}</div>
+                            <div class="small">Inscrições até {{ e.fim_das_inscricoes|date:"d/m \à\s H:i" }}{% if e.valor_inscricao is not None %} · R$ {{ e.valor_inscricao|floatformat:2 }}{% endif %}</div>
+                            <span class="btn btn-danger btn-sm mt-2">Inscreva-se <i class="bi bi-arrow-right"></i></span>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Calendar Grid View -->
     <div class="row mb-5">
         <!-- Calendar Column -->
@@ -180,6 +208,8 @@
 
                     <div class="detail-label"><i class="bi bi-card-text"></i> Descrição</div>
                     <div class="detail-value text-muted small" id="detail-description"></div>
+
+                    <a id="detail-pagina" href="#" class="btn btn-warning w-100 fw-bold mb-3"><i class="bi bi-info-circle"></i> <span>Ver detalhes</span></a>
 
                     <div id="detail-flyer-container" style="display: none;">
                         <div class="detail-label"><i class="bi bi-image"></i> Flyer</div>
@@ -209,7 +239,7 @@
                 <div class="list-group-item list-group-item-action bg-light">
                     <div class="d-flex w-100 justify-content-between align-items-center">
                         <div>
-                            <h6 class="mb-1 fw-bold">{{ event.title }}</h6>
+                            <h6 class="mb-1 fw-bold"><a href="{% url 'event_detail' event.pk %}" class="text-reset text-decoration-none">{{ event.title }}</a></h6>
                             <p class="mb-1 text-muted small">{{ event.get_event_type_display }}</p>
                         </div>
                         <div class="text-end">
@@ -306,6 +336,11 @@
 
             document.getElementById('detail-location').textContent = info.event.extendedProps.location || 'Local não informado';
             document.getElementById('detail-description').textContent = info.event.extendedProps.description || 'Sem descrição disponível.';
+
+            // Página do evento: inscrições e lista de inscritos, quando houver
+            var pagina = document.getElementById('detail-pagina');
+            pagina.href = info.event.extendedProps.pagina;
+            pagina.querySelector('span').textContent = info.event.extendedProps.inscricoes ? 'Inscreva-se / ver inscritos' : 'Ver detalhes';
 
             // Flyer (se existir)
             var flyerContainer = document.getElementById('detail-flyer-container');

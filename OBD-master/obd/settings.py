@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     'obd.dashboards.players.profiles.apps.ProfileConfig',
     'obd.dashboards.players.stats.apps.StatConfig',
     'obd.dashboards.players.treinos.apps.TreinoConfig',
+    'obd.dashboards.players.inscricoes.apps.InscricaoConfig',
     'obd.dashboards.administrators',
     'obd.dashboards.administrators.enviroments.apps.EnviromentConfig',
     'obd.dashboards.administrators.leagues.apps.LeagueConfig',
@@ -184,6 +185,11 @@ MANAGERS = ADMINS
 # noreply@obdardos.com.br não tem caixa postal, e os avisos enviados para lá se
 # perderam. Sem a variável, cai no endereço do ADMINS acima, que é o certo.
 EMAIL_AVISOS = config('EMAIL_AVISOS', default='').strip() or ADMINS[0][1]
+
+# Chave Pix da OBD (CNPJ) para as inscrições em torneios. É sempre a mesma, por isso
+# fica aqui e não no cadastro de cada torneio. A variável no Railway troca sem deploy.
+PIX_OBD = config('PIX_OBD', default='61645623000106')
+PIX_FAVORECIDO = 'Organização Brasileira de Dardos'
 
 cloudinary.config(
     cloud_name=config('CLOUDINARY_NAME'),

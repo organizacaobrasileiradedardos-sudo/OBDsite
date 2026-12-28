@@ -1,0 +1,6 @@
+{# Dados do Pix da OBD para a inscrição. Recebe evento, pix_chave e pix_favorecido. #}
+<div class="ins-pix">
+    <div class="ins-pix-linha"><span>Valor</span><strong>{% if evento.valor_inscricao is not None %}R$ {{ evento.valor_inscricao|floatformat:2 }}{% else %}a confirmar pela OBD{% endif %}</strong></div>
+    <div class="ins-pix-linha"><span>Chave Pix (CNPJ)</span><strong><code class="ins-chave">{{ pix_chave }}</code> <button type="button" class="btn btn-sm btn-outline-secondary ins-copiar" data-copiar="{{ pix_chave }}"><i class="bi bi-clipboard"></i> Copiar</button></strong></div>
+    <div class="ins-pix-linha"><span>Favorecido</span><strong>{{ pix_favorecido }}</strong></div>
+</div>

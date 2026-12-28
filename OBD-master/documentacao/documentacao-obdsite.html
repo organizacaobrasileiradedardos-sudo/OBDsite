@@ -417,7 +417,7 @@
       <p class="standfirst">Como o site da Organização Brasileira de Dardos funciona: quais telas
         existem, de onde vêm os números que elas mostram e quais regras estão embutidas no código.</p>
       <div class="meta">
-        <span><b>Revisão</b> 27 · dez · 2026</span>
+        <span><b>Revisão</b> 28 · dez · 2026</span>
         <span><b>Stack</b> Django 4.2 · PostgreSQL · Railway</span>
         <span><b>Telas</b> 34 templates</span>
       </div>
@@ -529,7 +529,8 @@
             <tr><td><code>…/obd/merit/ranking/view</code></td><td><code>orderofmerit</code></td><td><code>user_public_order_of_merit.html</code></td><td>Order of Merit (premiação em R$)</td></tr>
             <tr><td><code>…/obd/national/ranking/view</code></td><td><code>national_ranking</code></td><td><code>user_public_national_ranking.html</code></td><td>Ranking Nacional (pontos)</td></tr>
             <tr><td><code>/obd/league/all/champions</code></td><td><code>champions</code></td><td><code>user_public_all_champs.html</code></td><td>Hall dos Campeões, separado por tipo de torneio (ver 5.7)</td></tr>
-            <tr><td><code>/eventos/</code></td><td><code>events_list</code></td><td><code>events.html</code></td><td>Calendário de eventos</td></tr>
+            <tr><td><code>/eventos/</code></td><td><code>events_list</code></td><td><code>events.html</code></td><td>Calendário de eventos, com os cartões de “Inscrições abertas” no topo</td></tr>
+            <tr><td><code>/eventos/&lt;pk&gt;/</code></td><td><code>detalhe_evento</code></td><td><code>evento_detalhe.html</code></td><td>Página do evento: dados, inscrição e lista pública de inscritos (ver 5.16)</td></tr>
             <tr><td><code>/noticias/</code></td><td><code>news_list</code></td><td><code>news.html</code></td><td>Lista de notícias</td></tr>
             <tr><td><code>/noticias/&lt;pk&gt;/</code></td><td><code>news_detail</code></td><td><code>news_detail.html</code></td><td>Notícia completa com galeria</td></tr>
             <tr><td><code>/documentos/</code></td><td><code>documents_list</code></td><td><code>documents.html</code></td><td>Regras, estatuto e outros PDFs</td></tr>
@@ -559,6 +560,9 @@
             <tr><td><code>…/player/profile/view/</code></td><td><code>config</code></td><td><code>profile_view.html</code></td></tr>
             <tr><td><code>/dashboard/treinos/</code></td><td><code>meus_treinos</code></td><td><code>treinos.html</code></td></tr>
             <tr><td><code>/dashboard/treinos/salvar/</code></td><td><code>salvar</code></td><td>— (a tela grava cada mão por aqui)</td></tr>
+            <tr><td><code>/inscricoes/minhas/</code></td><td><code>minhas_inscricoes</code></td><td><code>minhas_inscricoes.html</code></td></tr>
+            <tr><td><code>/inscricoes/evento/&lt;pk&gt;/inscrever/</code></td><td><code>inscrever</code></td><td>— (botão “Inscrever-me”)</td></tr>
+            <tr><td><code>/inscricoes/evento/&lt;pk&gt;/cancelar/</code></td><td><code>cancelar</code></td><td>— (botão “Cancelar”)</td></tr>
           </tbody>
         </table>
       </div>
@@ -574,6 +578,15 @@
         desenhos em SVG feitos para o site, em <code>core/templates/_treinos_capas.html</code>. Treino
         novo ganha card novo ali. Cada atleta só vê e só grava os treinos dele: o dono da sessão vem sempre do login,
         nunca do que o navegador manda.</p>
+
+      <p><strong>Minhas Inscrições</strong> (item do menu lateral) lista os torneios em que o jogador se
+        inscreveu pelo site, com a situação do pagamento, e deixa cancelar enquanto vale (ver 5.16).</p>
+
+      <p><strong>O login volta para a página de onde a pessoa veio.</strong> Quem toca em “Entrar para me
+        inscrever” chega ao login com <code>?next=/eventos/&lt;pk&gt;/</code> e, depois de entrar, volta
+        para o torneio, em vez de cair no Dashboard. Só são aceitos endereços do próprio site: um
+        <code>next</code> apontando para fora é ignorado, porque viraria um redirecionamento aberto,
+        recurso comum em golpes de phishing.</p>
 
       <h3><span class="n">3.4</span>Área do administrador</h3>
 
@@ -595,6 +608,10 @@
             <tr><td><code>…/import/confirmar/</code></td><td><code>confirm_order_of_merit</code></td><td>Grava o que foi conferido</td></tr>
             <tr><td><code>…/national-ranking/…</code></td><td>idem</td><td>Mesmo fluxo, para pontos</td></tr>
             <tr><td><code>…/merge-players/</code></td><td><code>merge_players_dashboard</code></td><td>Mesclar cadastros duplicados</td></tr>
+            <tr><td><code>/inscricoes/painel/</code></td><td><code>painel</code></td><td><strong>Inscrições em Torneios</strong>: torneios com inscrição e seus totais</td></tr>
+            <tr><td><code>/inscricoes/painel/evento/&lt;pk&gt;/</code></td><td><code>painel_evento</code></td><td>Inscritos de um torneio, pagamentos e lista para o N01</td></tr>
+            <tr><td><code>…/inscricao/&lt;pk&gt;/pago/</code></td><td><code>marcar_pago</code></td><td>Marca ou desmarca “pago”</td></tr>
+            <tr><td><code>…/inscricao/&lt;pk&gt;/remover/</code></td><td><code>remover</code></td><td>Remove uma inscrição</td></tr>
           </tbody>
         </table>
       </div>
@@ -724,8 +741,40 @@
       <p>O treino fica num campo JSON, e não espalhado em tabelas, porque a tela salva e recarrega
         a sessão inteira a cada mão. Um tipo de treino novo também não precisa de tabela nova.</p>
 
-      <p><strong><code>News</code>, <code>NewsImage</code>, <code>Document</code>,
-        <code>Event</code></strong> — conteúdo editorial, alimentado pelo admin do Django.
+      <p><strong><code>Event</code></strong> (app <code>core</code>) — um evento do calendário. Além de
+        título, data, local, tipo e flyer, guarda os dados da inscrição pelo site (ver 5.16):</p>
+
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Campo</th><th>Observação</th></tr></thead>
+          <tbody>
+            <tr><td><code>inscricoes_pelo_site</code></td><td>Liga o botão “Inscrever-me” na página do evento</td></tr>
+            <tr><td><code>prazo_inscricao</code></td><td>Até quando dá para se inscrever ou cancelar, em hora de Brasília. Vazio: até o início do evento (<code>event_date</code>)</td></tr>
+            <tr><td><code>valor_inscricao</code></td><td>Valor em R$, mostrado na página e no e-mail. Vazio: “valor a confirmar pela OBD”</td></tr>
+            <tr><td><code>registration_link</code></td><td>Link de inscrição <strong>fora</strong> do site (formulário, WhatsApp). Só aparece se as inscrições pelo site estiverem desligadas</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong><code>Inscricao</code></strong> (app <code>inscricoes</code>) — um jogador inscrito num
+        evento.</p>
+
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Campo</th><th>Observação</th></tr></thead>
+          <tbody>
+            <tr><td><code>evento</code></td><td><code>Event</code> (<code>PROTECT</code>: o admin não deixa apagar um evento que já tem inscritos)</td></tr>
+            <tr><td><code>jogador</code></td><td><code>User</code> (<code>CASCADE</code>). Um jogador só tem uma inscrição por evento (restrição <code>uma_inscricao_por_jogador</code>)</td></tr>
+            <tr><td><code>criada_em</code></td><td>Quando se inscreveu</td></tr>
+            <tr><td><code>pago</code>, <code>pago_em</code></td><td>Marcados pelo administrador no painel; <code>pago_em</code> em hora de Brasília</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Quando o jogador cancela, a linha é apagada: só existe inscrição que vale.</p>
+
+      <p><strong><code>News</code>, <code>NewsImage</code>, <code>Document</code></strong> — conteúdo
+        editorial, alimentado pelo admin do Django.
         <code>News</code> tem três campos de endereço que é fácil confundir —
         <code>image_url</code>, <code>image_link</code> e <code>link</code> (ver 7.4).</p>
 
@@ -736,7 +785,8 @@
  ├──1:N── PlayerTournamentStat ──N:1── TournamentResult
  ├──1:N── OrderOfMeritEntry     ──N:1── League
  ├──1:N── NationalRankingEntry  ──N:1── League
- └──1:N── SessaoTreino           <span class="c">(Meus Treinos)</span>
+ ├──1:N── SessaoTreino           <span class="c">(Meus Treinos)</span>
+ └──1:N── Inscricao             ──N:1── Event <span class="c">(calendário)</span>
 
 News ──1:N── NewsImage</div>
 
@@ -1328,6 +1378,62 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
 
       <p><strong>Registro em PDF.</strong> Ao fim de cada temporada, a OBD guarda em <em>Documentos</em>
         um PDF do Order of Merit, do Ranking Nacional e das estatísticas por jogador daquele ano.</p>
+
+      <h3><span class="n">5.16</span>Inscrições em torneios pelo site</h3>
+
+      <p>O torneio é um evento do calendário (<code>core.Event</code>); a inscrição se pendura nele.
+        Assim o nome do torneio é digitado uma vez só, no calendário, com antecedência.</p>
+
+      <p><strong>Regras combinadas com a administração (28/12/2026):</strong></p>
+
+      <ul>
+        <li><strong>Só quem tem cadastro se inscreve.</strong> Quem não entrou no site vê “Entrar para me
+          inscrever” e volta para o torneio depois do login (ver 3.3).</li>
+        <li><strong>Não há limite de inscritos</strong> nem lista de espera.</li>
+        <li><strong>Pagamento por Pix, fora do site.</strong> A chave é sempre a da OBD, o CNPJ
+          <code>61645623000106</code>, em <code>settings.PIX_OBD</code>. Ela pode ser trocada pela
+          variável <code>PIX_OBD</code> no Railway, sem deploy. O site não cobra nada sozinho: o
+          administrador confere o Pix e marca “pago” no painel.</li>
+        <li><strong>E-mail só para o jogador</strong>, pelo <code>enviar_para_usuario</code> (ver 9.6), com
+          o torneio, o valor, a chave Pix e o aviso de que a inscrição só fica confirmada depois do
+          pagamento. A OBD não recebe cópia. Se o jogador não tiver e-mail, ou o envio falhar, a
+          inscrição vale do mesmo jeito, e a página mostra os dados do Pix e avisa que o e-mail não
+          saiu.</li>
+        <li><strong>O próprio jogador cancela</strong>, pela página do evento ou por <em>Minhas
+          Inscrições</em>, até o fim do prazo, <strong>desde que o pagamento ainda não tenha sido
+          marcado</strong>. Depois de pago há dinheiro envolvido, e o cancelamento passa pela OBD, que
+          pode remover a inscrição no painel.</li>
+        <li><strong>A lista de inscritos é pública</strong>, na página do evento: só os nomes, em ordem
+          alfabética, sem a situação do pagamento.</li>
+        <li><strong>Divisões e categorias</strong> são definidas depois, fora da inscrição.</li>
+      </ul>
+
+      <p><strong>Como abrir as inscrições de um torneio:</strong> no admin do Django, em <em>Eventos</em>,
+        edite (ou crie) o evento, marque <em>Aceita inscrições pelo site</em> e preencha o valor e, se
+        quiser, o prazo. O evento passa a aparecer em “Inscrições abertas”, no topo do calendário. Ao
+        tocar no evento dentro do calendário, aparece o botão que leva à página dele.</p>
+
+      <p><strong>O painel</strong> (<em>Inscrições em Torneios</em>, no menu do administrador) mostra
+        cada torneio com inscritos, pagos e pendentes. Na tela de um torneio:</p>
+      <ul>
+        <li>um clique marca ou desmarca “pago”;</li>
+        <li>o topo mostra o valor recebido e o que falta receber;</li>
+        <li>o botão <strong>Copiar lista</strong> copia os nomes em ordem alfabética, um por linha, para
+          montar o torneio no N01. Sai o apelido do N01 quando o jogador tem um no perfil, senão o nome
+          do cadastro, e a lista inclui quem ainda não pagou.</li>
+      </ul>
+
+      <div class="alerta">
+        <span class="tarja-rot">O prazo é em hora de Brasília</span>
+        <p>O servidor roda com <code>TIME_ZONE = 'UTC'</code>, e o admin grava a hora exatamente como foi
+          digitada: “23:59” vira 23:59 UTC, embora quem digitou quisesse dizer 23:59 de Brasília. Por
+          isso o aviso “Você está 3 horas atrás do horário do servidor” no formulário. Comparar o prazo
+          com o relógio real do servidor fecharia as inscrições 3 horas antes da hora. A comparação usa
+          <code>agora_no_relogio_da_obd()</code>, em <code>core/datas.py</code>, que devolve a hora de
+          Brasília no mesmo formato em que as datas estão gravadas.</p>
+      </div>
+
+      <p>O código está em <code>obd/dashboards/players/inscricoes/</code>.</p>
     </section>
 
     <!-- ============ 6 ============ -->
@@ -1434,6 +1540,11 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
           linhas de <code>ApelidoN01</code> que a origem já tinha</strong>, que mudam de dono em vez
           de serem copiadas (ver 9.12).</p>
       </div>
+
+      <p><strong>As inscrições em torneios também mudam de dono.</strong> Sem isso, apagar a origem
+        levaria junto, por cascata, as inscrições dela, inclusive as já pagas. Se os dois cadastros se
+        inscreveram no mesmo torneio, fica uma inscrição só, marcada como paga se qualquer uma das duas
+        estava paga.</p>
 
       <p><strong>A mesclagem é feita em bloco:</strong> ou todos os passos acontecem, ou nenhum
         acontece. São muitos passos seguidos e o último apaga o cadastro de origem; uma falha no

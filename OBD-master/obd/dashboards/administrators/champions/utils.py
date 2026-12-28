@@ -165,6 +165,23 @@ def merge_player_accounts(source_user, target_user):
     for field in ['p1', 'p2', 'p3', 'p4']:
         Champion.objects.filter(**{field: source_user}).update(**{field: target_user})
 
+    # Inscrições em torneios: sem este passo, apagar a origem levaria junto, por
+    # cascata, as inscrições dela (inclusive as já pagas). Se os dois cadastros se
+    # inscreveram no mesmo torneio, fica uma inscrição só, paga se qualquer uma era.
+    from obd.dashboards.players.inscricoes.models import Inscricao
+    for inscricao in Inscricao.objects.filter(jogador=source_user):
+        existente = Inscricao.objects.filter(jogador=target_user, evento=inscricao.evento).first()
+        if existente:
+            if inscricao.pago and not existente.pago:
+                existente.pago, existente.pago_em = True, inscricao.pago_em
+                existente.save(update_fields=['pago', 'pago_em'])
+            inscricao.delete()
+            skipped += 1
+        else:
+            inscricao.jogador = target_user
+            inscricao.save(update_fields=['jogador'])
+            moved += 1
+
     source_user.delete()
 
     return moved, skipped, apelidos

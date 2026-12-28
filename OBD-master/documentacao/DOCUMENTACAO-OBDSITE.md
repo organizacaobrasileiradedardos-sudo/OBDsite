@@ -2,7 +2,7 @@
 
 **Organização Brasileira de Dardos — obdardos.com.br**
 
-Última revisão: 27 de dezembro de 2026.
+Última revisão: 28 de dezembro de 2026.
 
 Este documento descreve como o site funciona por dentro: quais telas existem, o que
 cada uma faz, de onde vêm os números que elas mostram e quais regras de negócio estão
@@ -102,7 +102,8 @@ pertencem a outras áreas. Não há subpastas por app.
 | `/dashboard/public/obd/merit/ranking/view` | `leagues.orderofmerit` | `user_public_order_of_merit.html` | Order of Merit (premiação em R$) |
 | `/dashboard/public/obd/national/ranking/view` | `leagues.national_ranking` | `user_public_national_ranking.html` | Ranking Nacional (pontos) |
 | `/obd/league/all/champions` | `champions.champions` | `user_public_all_champs.html` | Hall dos Campeões, separado por tipo de torneio (ver 5.7) |
-| `/eventos/` | `events_list` | `events.html` | Calendário de eventos |
+| `/eventos/` | `events_list` | `events.html` | Calendário de eventos, com os cartões de "Inscrições abertas" no topo |
+| `/eventos/<pk>/` | `inscricoes.detalhe_evento` | `evento_detalhe.html` | Página do evento: dados, inscrição e lista pública de inscritos (ver 5.16) |
 | `/noticias/` | `news_list` | `news.html` | Lista de notícias |
 | `/noticias/<pk>/` | `news_detail` | `news_detail.html` | Notícia completa com galeria |
 | `/documentos/` | `documents_list` | `documents.html` | Regras, estatuto e outros PDFs |
@@ -129,9 +130,21 @@ exclusivo para usuários logados. Crie seu login ou faça o login"*. Ver seção
 | `/dashboard/profiles/dashboard/player/profile/view/` | `profiles.config` | `profile_view.html` |
 | `/dashboard/treinos/` | `treinos.meus_treinos` | `treinos.html` |
 | `/dashboard/treinos/salvar/` | `treinos.salvar` | — (a tela grava cada mão por aqui) |
+| `/inscricoes/minhas/` | `inscricoes.minhas_inscricoes` | `minhas_inscricoes.html` |
+| `/inscricoes/evento/<pk>/inscrever/` | `inscricoes.inscrever` | — (botão "Inscrever-me") |
+| `/inscricoes/evento/<pk>/cancelar/` | `inscricoes.cancelar` | — (botão "Cancelar") |
 
 A área do jogador tem hoje apenas essas telas. Inscrição em liga, histórico de partidas e
 geração de relatório saíram junto com o módulo legado (seção 8).
+
+**Minhas Inscrições** (item do menu lateral) lista os torneios em que o jogador se inscreveu
+pelo site, com a situação do pagamento, e deixa cancelar enquanto vale (ver 5.16).
+
+**O login volta para a página de onde a pessoa veio.** Quem toca em "Entrar para me
+inscrever" chega ao login com `?next=/eventos/<pk>/` e, depois de entrar, volta para o
+torneio, em vez de cair no Dashboard. Só são aceitos endereços do próprio site: um `next`
+apontando para fora é ignorado, porque viraria um redirecionamento aberto, recurso comum em
+golpes de phishing.
 
 **Meus Treinos** (item do menu lateral) é onde o atleta lança os próprios treinos. Há
 três tipos de treino, *Fechamentos 121–130*, *100 Dardos* e *Volta ao Relógio*; as regras
@@ -162,6 +175,10 @@ manda.
 | `.../admin/order-of-merit/import/confirmar/` | `confirm_order_of_merit` | — | Grava o que foi conferido |
 | `.../admin/national-ranking/...` | idem | idem | Mesmo fluxo, para pontos |
 | `.../admin/merge-players/` | `merge_players_dashboard` | `merge_players_dashboard.html` | Mesclar cadastros duplicados |
+| `/inscricoes/painel/` | `inscricoes.painel` | `painel_inscricoes.html` | **Inscrições em Torneios**: torneios com inscrição e seus totais |
+| `/inscricoes/painel/evento/<pk>/` | `inscricoes.painel_evento` | `painel_inscricoes_evento.html` | Inscritos de um torneio, pagamentos e lista para o N01 |
+| `/inscricoes/painel/inscricao/<pk>/pago/` | `inscricoes.marcar_pago` | — | Marca ou desmarca "pago" |
+| `/inscricoes/painel/inscricao/<pk>/remover/` | `inscricoes.remover` | — | Remove uma inscrição |
 
 O acesso a tudo aqui é controlado por dois decoradores empilhados:
 
@@ -260,7 +277,28 @@ dos Campeões (ver 5.7).
 O treino fica num campo JSON, e não espalhado em tabelas, porque a tela salva e recarrega
 a sessão inteira a cada mão. Um tipo de treino novo também não precisa de tabela nova.
 
-**`News`, `NewsImage`, `Document`, `Event`** — conteúdo editorial, alimentado pelo admin
+**`Event`** (app `core`) — um evento do calendário. Além de título, data, local, tipo e
+flyer, guarda os dados da inscrição pelo site (ver 5.16):
+
+| Campo | Observação |
+|---|---|
+| `inscricoes_pelo_site` | Liga o botão "Inscrever-me" na página do evento |
+| `prazo_inscricao` | Até quando dá para se inscrever ou cancelar, em hora de Brasília. Vazio: até o início do evento (`event_date`) |
+| `valor_inscricao` | Valor em R$, mostrado na página e no e-mail. Vazio: "valor a confirmar pela OBD" |
+| `registration_link` | Link de inscrição **fora** do site (formulário, WhatsApp). Só aparece se as inscrições pelo site estiverem desligadas |
+
+**`Inscricao`** (app `inscricoes`) — um jogador inscrito num evento.
+
+| Campo | Observação |
+|---|---|
+| `evento` | `Event` (`PROTECT`: o admin não deixa apagar um evento que já tem inscritos) |
+| `jogador` | `User` (`CASCADE`). Um jogador só tem uma inscrição por evento (restrição `uma_inscricao_por_jogador`) |
+| `criada_em` | Quando se inscreveu |
+| `pago`, `pago_em` | Marcados pelo administrador no painel; `pago_em` em hora de Brasília |
+
+Quando o jogador cancela, a linha é apagada: só existe inscrição que vale.
+
+**`News`, `NewsImage`, `Document`** — conteúdo editorial, alimentado pelo admin
 do Django. `News` tem três campos de endereço que é fácil confundir — `image_url`,
 `image_link` e `link` (ver 7.4).
 
@@ -272,7 +310,8 @@ User ──1:1── Profile  (nakka, pin, is_verified)
  ├──1:N── PlayerTournamentStat ──N:1── TournamentResult
  ├──1:N── OrderOfMeritEntry     ──N:1── League
  ├──1:N── NationalRankingEntry  ──N:1── League
- └──1:N── SessaoTreino           (Meus Treinos)
+ ├──1:N── SessaoTreino           (Meus Treinos)
+ └──1:N── Inscricao             ──N:1── Event (calendário)
 
 News ──1:N── NewsImage
 ```
@@ -796,6 +835,53 @@ inicial já era do ano e usa o mesmo critério de data (ver 5.2).
 **Registro em PDF.** Ao fim de cada temporada, a OBD guarda em *Documentos* um PDF do Order
 of Merit, do Ranking Nacional e das estatísticas por jogador daquele ano.
 
+### 5.16 Inscrições em torneios pelo site
+
+O torneio é um evento do calendário (`core.Event`); a inscrição se pendura nele. Assim o
+nome do torneio é digitado uma vez só, no calendário, com antecedência.
+
+**Regras combinadas com a administração (28/12/2026):**
+
+- **Só quem tem cadastro se inscreve.** Quem não entrou no site vê "Entrar para me
+  inscrever" e volta para o torneio depois do login (ver 3.3).
+- **Não há limite de inscritos** nem lista de espera.
+- **Pagamento por Pix, fora do site.** A chave é sempre a da OBD, o CNPJ
+  `61645623000106`, em `settings.PIX_OBD`. Ela pode ser trocada pela variável `PIX_OBD`
+  no Railway, sem deploy. O site não cobra nada sozinho: o administrador confere o Pix e
+  marca "pago" no painel.
+- **E-mail só para o jogador**, pelo `enviar_para_usuario` (ver 9.6), com o torneio, o valor,
+  a chave Pix e o aviso de que a inscrição só fica confirmada depois do pagamento. A OBD não
+  recebe cópia. Se o jogador não tiver e-mail, ou o envio falhar, a inscrição vale do mesmo
+  jeito, e a página mostra os dados do Pix e avisa que o e-mail não saiu.
+- **O próprio jogador cancela**, pela página do evento ou por *Minhas Inscrições*, até o fim
+  do prazo, **desde que o pagamento ainda não tenha sido marcado**. Depois de pago há dinheiro
+  envolvido, e o cancelamento passa pela OBD, que pode remover a inscrição no painel.
+- **A lista de inscritos é pública**, na página do evento: só os nomes, em ordem alfabética,
+  sem a situação do pagamento.
+- **Divisões e categorias** são definidas depois, fora da inscrição.
+
+**Como abrir as inscrições de um torneio:** no admin do Django, em *Eventos*, edite (ou crie)
+o evento, marque *Aceita inscrições pelo site* e preencha o valor e, se quiser, o prazo.
+O evento passa a aparecer em "Inscrições abertas", no topo do calendário. Ao tocar no
+evento dentro do calendário, aparece o botão que leva à página dele.
+
+**O painel** (*Inscrições em Torneios*, no menu do administrador) mostra cada torneio com
+inscritos, pagos e pendentes. Na tela de um torneio:
+- um clique marca ou desmarca "pago";
+- o topo mostra o valor recebido e o que falta receber;
+- o botão **Copiar lista** copia os nomes em ordem alfabética, um por linha, para montar o
+  torneio no N01. Sai o apelido do N01 quando o jogador tem um no perfil, senão o nome do
+  cadastro, e a lista inclui quem ainda não pagou.
+
+**O prazo é em hora de Brasília.** O servidor roda com `TIME_ZONE = 'UTC'`, e o admin grava
+a hora exatamente como foi digitada: "23:59" vira 23:59 UTC, embora quem digitou quisesse
+dizer 23:59 de Brasília. Por isso o aviso "Você está 3 horas atrás do horário do servidor"
+no formulário. Comparar o prazo com o relógio real do servidor fecharia as inscrições
+3 horas antes da hora. A comparação usa `agora_no_relogio_da_obd()`, em `core/datas.py`,
+que devolve a hora de Brasília no mesmo formato em que as datas estão gravadas.
+
+O código está em `obd/dashboards/players/inscricoes/`.
+
 ---
 
 ## 6. Identidade do jogador — o problema central
@@ -891,6 +977,11 @@ reconhecia mais aquele nome e recriava o cadastro. São herdados o `nakka`, o `n
 o nome completo da conta absorvida — os três lugares onde pode estar o nome que o N01
 exibe — **mais as linhas de `ApelidoN01` que a origem já tinha**, que mudam de dono em
 vez de serem copiadas (ver 9.12).
+
+**As inscrições em torneios também mudam de dono.** Sem isso, apagar a origem levaria
+junto, por cascata, as inscrições dela, inclusive as já pagas. Se os dois cadastros se
+inscreveram no mesmo torneio, fica uma inscrição só, marcada como paga se qualquer uma das
+duas estava paga.
 
 **A mesclagem é feita em bloco:** ou todos os passos acontecem, ou nenhum acontece. São
 muitos passos seguidos e o último apaga o cadastro de origem; uma falha no meio deixaria

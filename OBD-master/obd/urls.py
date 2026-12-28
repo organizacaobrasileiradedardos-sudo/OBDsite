@@ -40,6 +40,8 @@ from obd.dashboards.administrators.leagues import urls as leagues_urls
 from obd.dashboards.players import urls as players_urls
 from obd.dashboards.players.profiles import urls as profiles_urls
 from obd.dashboards.players.treinos import urls as treinos_urls
+from obd.dashboards.players.inscricoes import urls as inscricoes_urls
+from obd.dashboards.players.inscricoes.views import detalhe_evento
 from obd.dashboards.administrators.champions import urls as champions_urls
 
 urlpatterns = [
@@ -49,6 +51,7 @@ urlpatterns = [
     path('dashboard/enviroments/', include(enviroments_urls, namespace='enviroments')),
     path('dashboard/profiles/', include(profiles_urls, namespace='profiles')),
     path('dashboard/treinos/', include(treinos_urls, namespace='treinos')),
+    path('inscricoes/', include(inscricoes_urls, namespace='inscricoes')),
     path('dashboard/leagues/', include(leagues_urls, namespace='league')),
     path('dashboard/champions/', include(champions_urls, namespace='champions')),
     path('subscribe/', subscribe),
@@ -61,6 +64,7 @@ urlpatterns = [
     path('boa/leagues/', RedirectView.as_view(pattern_name='boaleagues', permanent=True)),
     # New URLs for Events, News, and Documents
     path('eventos/', events_list, name='events'),
+    path('eventos/<int:pk>/', detalhe_evento, name='event_detail'),
     path('noticias/', news_list, name='news'),
     path('noticias/<int:pk>/', news_detail, name='news_detail'),
     path('documentos/', documents_list, name='documents'),

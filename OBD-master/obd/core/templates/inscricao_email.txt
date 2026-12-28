@@ -1,0 +1,28 @@
+{% autoescape off %}Olá {{ nome }},
+
+Recebemos sua inscrição no torneio:
+
+{{ evento.title }}
+Data: {{ evento.event_date|date:"d/m/Y" }}
+Local: {{ evento.location }}
+
+ATENÇÃO: sua inscrição só fica confirmada depois do pagamento.
+
+Faça o pagamento por Pix:
+
+Valor: {% if evento.valor_inscricao is not None %}R$ {{ evento.valor_inscricao|floatformat:2 }}{% else %}a confirmar pela OBD{% endif %}
+Chave Pix (CNPJ): {{ pix_chave }}
+Favorecido: {{ pix_favorecido }}
+
+Assim que a OBD conferir o pagamento, a situação da sua inscrição muda para
+"pagamento confirmado". Você acompanha em Minhas Inscrições:
+{{ link_minhas }}
+
+Mudou de ideia? Enquanto o pagamento não for confirmado, você mesmo pode cancelar
+a inscrição pelo site, até o fim do prazo de inscrições.
+
+Bons jogos!
+
+Diretoria OBD
+organizacaobrasileiradedardos@gmail.com
+{% endautoescape %}

@@ -10,7 +10,7 @@ class NewsImageInline(admin.TabularInline):
 
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
-    list_display = ('title', 'event_type', 'event_date', 'location', 'is_active', 'is_upcoming')
+    list_display = ('title', 'event_type', 'event_date', 'location', 'inscricoes_pelo_site', 'is_active', 'is_upcoming')
     list_filter = ('event_type', 'is_active', 'event_date')
     search_fields = ('title', 'description', 'location')
     date_hierarchy = 'event_date'
@@ -25,8 +25,16 @@ class EventAdmin(admin.ModelAdmin):
         ('Flyer', {
             'fields': ('flyer',)
         }),
+        ('Inscrições pelo site', {
+            'fields': ('inscricoes_pelo_site', 'prazo_inscricao', 'valor_inscricao'),
+            'description': 'Quem tem cadastro se inscreve pela página do evento e recebe por e-mail a chave Pix '
+                           'da OBD. Você acompanha e marca os pagamentos em "Inscrições em Torneios", no painel '
+                           'do administrador.'
+        }),
         ('Configurações', {
-            'fields': ('registration_link', 'is_active')
+            'fields': ('registration_link', 'is_active'),
+            'description': 'O "Link de Inscrição" é para inscrições fora do site (formulário, WhatsApp). '
+                           'Com as inscrições pelo site ligadas, ele não aparece.'
         }),
     )
 

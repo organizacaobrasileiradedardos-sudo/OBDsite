@@ -25,6 +25,17 @@ class Event(models.Model):
     location = models.CharField('Local', max_length=200)
     event_type = models.CharField('Tipo', max_length=50, choices=EVENT_TYPES, default='other')
     registration_link = models.URLField('Link de Inscrição', blank=True)
+    # Inscrição pelo próprio site (seção 5.16 da documentação). Só quem tem cadastro se
+    # inscreve; o pagamento é por Pix e quem marca "pago" é o administrador.
+    inscricoes_pelo_site = models.BooleanField(
+        'Aceita inscrições pelo site', default=False,
+        help_text='Mostra o botão "Inscrever-me" no evento para quem tem cadastro no site.')
+    prazo_inscricao = models.DateTimeField(
+        'Prazo das inscrições', null=True, blank=True,
+        help_text='Até quando o jogador pode se inscrever ou cancelar. Vazio: até o início do evento.')
+    valor_inscricao = models.DecimalField(
+        'Valor da inscrição (R$)', max_digits=8, decimal_places=2, null=True, blank=True,
+        help_text='Vai no e-mail de confirmação, com a chave Pix da OBD. Vazio: "valor a confirmar".')
     flyer = CloudinaryField('Flyer', blank=True, null=True)
     is_active = models.BooleanField('Ativo', default=True)
     created_at = models.DateTimeField('Criado em', auto_now_add=True)
@@ -41,6 +52,17 @@ class Event(models.Model):
     @property
     def is_upcoming(self):
         return self.event_date >= timezone.now()
+
+    @property
+    def fim_das_inscricoes(self):
+        return self.prazo_inscricao or self.event_date
+
+    @property
+    def inscricoes_abertas(self):
+        """Dá para se inscrever (ou cancelar) agora? Prazo em hora de Brasília (core/datas.py)."""
+        from obd.core.datas import agora_no_relogio_da_obd
+        return (self.is_active and self.inscricoes_pelo_site
+                and agora_no_relogio_da_obd() < self.fim_das_inscricoes)
 
 
 class News(models.Model):

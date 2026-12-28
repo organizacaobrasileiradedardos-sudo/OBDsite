@@ -1,0 +1,57 @@
+{% extends 'baseuser.html' %}
+
+{% block title %}Minhas Inscrições | OBD{% endblock %}
+{% block page %}Minhas Inscrições{% endblock %}
+
+{% block styles %}
+<style>
+    .ins-item { border: 1px solid #e5e7eb; border-left: 5px solid #d97706; border-radius: 8px; padding: .9rem 1rem; margin-bottom: .8rem; background: #fff; }
+    .ins-item.pago { border-left-color: #059669; }
+    .ins-item h3 { font-size: 1.05rem; font-weight: 800; margin: 0 0 .2rem; }
+    .ins-item h3 a { color: #1f2937; text-decoration: none; }
+    .ins-status { display: inline-block; border-radius: 999px; padding: .15rem .65rem; font-weight: 700; font-size: .8rem; }
+    .ins-status.pendente { background: #fef3c7; color: #92400e; }
+    .ins-status.pago { background: #d1fae5; color: #065f46; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    {% include '_mensagens.html' %}
+    <p class="text-muted">Torneios em que você se inscreveu pelo site. A inscrição fica confirmada quando a OBD marca o pagamento. Pix da OBD (CNPJ): <code>{{ pix_chave }}</code> <button type="button" class="btn btn-sm btn-outline-secondary" data-copiar="{{ pix_chave }}"><i class="bi bi-clipboard"></i> Copiar</button></p>
+
+    <h2 class="h5 fw-bold mt-4">Próximos torneios</h2>
+    {% for i in proximas %}
+    <div class="ins-item {% if i.pago %}pago{% endif %}">
+        <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+            <div>
+                <h3><a href="{% url 'event_detail' i.evento.pk %}">{{ i.evento.title }}</a></h3>
+                <div class="small text-muted"><i class="bi bi-calendar3"></i> {{ i.evento.event_date|date:"d/m/Y" }} · <i class="bi bi-geo-alt"></i> {{ i.evento.location }}{% if i.evento.valor_inscricao is not None %} · R$ {{ i.evento.valor_inscricao|floatformat:2 }}{% endif %}</div>
+            </div>
+            <div class="text-end">
+                {% if i.pago %}<span class="ins-status pago"><i class="bi bi-check-circle"></i> pagamento confirmado</span>{% else %}<span class="ins-status pendente"><i class="bi bi-hourglass-split"></i> aguardando pagamento</span>{% endif %}
+                {% if not i.pago and i.evento.inscricoes_abertas %}
+                <form method="post" action="{% url 'inscricoes:cancelar' i.evento.pk %}" class="mt-2" onsubmit="return confirm('Cancelar sua inscrição neste evento?');">
+                    {% csrf_token %}<input type="hidden" name="voltar" value="{{ request.path }}">
+                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-circle"></i> Cancelar</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">Você não está inscrito em nenhum torneio. As inscrições abertas aparecem no <a href="{% url 'events' %}">Calendário de Eventos</a>.</p>
+    {% endfor %}
+
+    {% if passadas %}
+    <h2 class="h5 fw-bold mt-4">Torneios anteriores</h2>
+    <ul class="list-unstyled small">
+        {% for i in passadas %}<li class="mb-1"><a href="{% url 'event_detail' i.evento.pk %}">{{ i.evento.title }}</a> · {{ i.evento.event_date|date:"d/m/Y" }}{% if not i.pago %} · <span class="text-muted">pagamento não marcado</span>{% endif %}</li>{% endfor %}
+    </ul>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block jslib %}
+{% include '_copiar.html' %}
+{% endblock %}

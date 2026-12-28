@@ -1,0 +1,13 @@
+{# Botões "Copiar": copiam o texto do atributo data-copiar, ou o conteúdo do elemento apontado por data-copiar-de. #}
+<script>
+document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copiar], [data-copiar-de]');
+    if (!b) return;
+    var texto = b.dataset.copiar;
+    if (b.dataset.copiarDe) { var el = document.querySelector(b.dataset.copiarDe); texto = el.value || el.textContent; }
+    var feito = function () { var antes = b.innerHTML; b.innerHTML = '<i class="bi bi-check2"></i> Copiado'; setTimeout(function () { b.innerHTML = antes; }, 1600); };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(texto).then(feito); return; }
+    var t = document.createElement('textarea'); t.value = texto; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); feito(); } finally { document.body.removeChild(t); }
+});
+</script>

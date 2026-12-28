@@ -38,6 +38,7 @@ Description: This is the page where players can log-in
             {% endif %}
             <form action="{% url 'players:login' %}" method="post">
                 {% csrf_token %}
+                {% firstof request.GET.next request.POST.next '' as proximo %}{% if proximo %}<input type="hidden" name="next" value="{{ proximo }}">{% endif %}
 
                 {% if form.errors %}
                 {% for field in form %}

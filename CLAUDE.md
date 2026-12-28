@@ -84,7 +84,9 @@ acesso público do banco, que foi desligado de propósito.
   recaptura.** Ela nasce com o dia da primeira captura e o administrador corrige no painel.
   Torneios anteriores a 12/12/2026 podem ainda ter o dia da última captura.
 - **"Hoje" e "este ano" saem de `hoje_na_obd()`**, em `core/datas.py`. O servidor roda em
-  UTC, e nele o dia vira às 21h de Brasília.
+  UTC, e nele o dia vira às 21h de Brasília. **Hora digitada no admin** (prazo de inscrição,
+  data de evento) fica gravada como se fosse UTC: compare com `agora_no_relogio_da_obd()`,
+  nunca com `timezone.now()`, senão o prazo vence 3 horas antes.
 - **Nunca ponha um `Decimal` em `<input type="number">`.** Em pt-br ele sai como `400,00`, o
   navegador mostra o campo vazio, e salvar de novo apaga o valor.
 - **Duas folhas de estilo se atropelam** (`dartboard-theme.css` clara e `style.css`

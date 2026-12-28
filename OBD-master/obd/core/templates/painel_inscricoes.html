@@ -1,0 +1,19 @@
+{% extends 'baseadmin.html' %}
+
+{% block title %}Inscrições em Torneios{% endblock %}
+{% block page %}Inscrições em Torneios{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    {% include '_mensagens.html' %}
+    <p class="text-muted">Torneios que aceitam inscrições pelo site. Para abrir as inscrições de um torneio, edite o evento no admin do Django e marque <strong>Aceita inscrições pelo site</strong>; ali também ficam o prazo e o valor. A chave Pix é a da OBD, igual para todos.</p>
+
+    <h2 class="h5 fw-bold mt-3">Próximos</h2>
+    {% include '_painel_inscricoes_tabela.html' with eventos=proximos %}
+
+    {% if passados %}
+    <h2 class="h5 fw-bold mt-4">Anteriores</h2>
+    {% include '_painel_inscricoes_tabela.html' with eventos=passados %}
+    {% endif %}
+</div>
+{% endblock %}

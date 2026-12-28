@@ -10,7 +10,7 @@ from django.contrib.messages import get_messages
 from django.http import HttpResponseRedirect
 from django.shortcuts import render
 from django.utils.encoding import force_bytes, force_str
-from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
+from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_encode, urlsafe_base64_decode
 from obd.core.obdlib.standardsession import ObdSession
 from obd.dashboards.players.logins.forms import LoginUserForm, UpdateLoginForm, RecoveryPasswordForm, SetNewPasswordForm
 
@@ -126,6 +126,13 @@ def loginuser(request):
             logout(request)
             user = authenticate(username=form.cleaned_data['username'].lower(), password=form.cleaned_data['password'])
             login(request, user)
+            # Quem chegou aqui pelo "Entrar para me inscrever" volta para a página do
+            # torneio. Só endereços deste site: um ?next= de fora viraria um
+            # redirecionamento aberto, usado em golpes de phishing.
+            destino = request.POST.get('next', '')
+            if destino and url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()},
+                                                           require_https=request.is_secure()):
+                return HttpResponseRedirect(destino)
             return HttpResponseRedirect(reverse('players:dashboard'))
     else:
         boasession = ObdSession()

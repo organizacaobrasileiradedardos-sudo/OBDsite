@@ -1,0 +1,22 @@
+{% if eventos %}
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle">
+    <thead class="table-dark"><tr><th>Torneio</th><th>Data</th><th>Inscrições</th><th class="text-center">Inscritos</th><th class="text-center">Pagos</th><th class="text-center">Pendentes</th><th></th></tr></thead>
+    <tbody>
+    {% for e in eventos %}
+    <tr>
+        <td class="fw-bold">{{ e.title }}</td>
+        <td>{{ e.event_date|date:"d/m/Y" }}</td>
+        <td>{% if e.inscricoes_abertas %}<span class="badge bg-success">abertas até {{ e.fim_das_inscricoes|date:"d/m H:i" }}</span>{% elif e.inscricoes_pelo_site %}<span class="badge bg-secondary">encerradas</span>{% else %}<span class="badge bg-light text-dark">desligadas</span>{% endif %}</td>
+        <td class="text-center">{{ e.total }}</td>
+        <td class="text-center text-success fw-bold">{{ e.pagos }}</td>
+        <td class="text-center text-warning fw-bold">{{ e.pendentes }}</td>
+        <td class="text-end"><a href="{% url 'inscricoes:painel_evento' e.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-list-check"></i> Ver inscritos</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p class="text-muted">Nenhum torneio.</p>
+{% endif %}

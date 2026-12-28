@@ -1,0 +1,82 @@
+{% extends 'baseadmin.html' %}
+
+{% block title %}Inscritos: {{ evento.title }}{% endblock %}
+{% block page %}Inscritos: {{ evento.title }}{% endblock %}
+
+{% block styles %}
+<style>
+    .ins-num { background: #1f2937; color: #fff; border-radius: 10px; padding: .8rem 1rem; text-align: center; }
+    .ins-num b { display: block; font-size: 1.6rem; line-height: 1.1; }
+    .ins-num span { font-size: .78rem; text-transform: uppercase; letter-spacing: .5px; color: #d1d5db; }
+    .ins-num.verde b { color: #6ee7b7; }
+    .ins-num.amarelo b { color: #fcd34d; }
+    tr.ins-pago td { background: #ecfdf5; }
+    .card.ins-lista-n01 { background: #fff; color: #1f2937; margin-bottom: 90px; }
+    .card.ins-lista-n01 .card-header { background: #f3f4f6; color: #1f2937; font-weight: 700; }
+    .card.ins-lista-n01 .text-muted { color: #6b7280 !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <p><a href="{% url 'inscricoes:painel' %}" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Todos os torneios</a> · <a href="{% url 'event_detail' evento.pk %}" target="_blank">página pública do evento <i class="bi bi-box-arrow-up-right"></i></a></p>
+    {% include '_mensagens.html' %}
+
+    <p class="mb-3"><i class="bi bi-calendar3"></i> {{ evento.event_date|date:"d/m/Y" }} · <i class="bi bi-geo-alt"></i> {{ evento.location }} · Inscrições: {% if evento.inscricoes_abertas %}<span class="badge bg-success">abertas até {{ evento.fim_das_inscricoes|date:"d/m/Y H:i" }}</span>{% elif evento.inscricoes_pelo_site %}<span class="badge bg-secondary">encerradas</span>{% else %}<span class="badge bg-light text-dark">desligadas</span>{% endif %} · Valor: {% if evento.valor_inscricao is not None %}R$ {{ evento.valor_inscricao|floatformat:2 }}{% else %}não informado{% endif %}</p>
+
+    <div class="row g-2 mb-4">
+        <div class="col-6 col-md-3"><div class="ins-num"><b>{{ inscricoes|length }}</b><span>Inscritos</span></div></div>
+        <div class="col-6 col-md-3"><div class="ins-num verde"><b>{{ pagos }}</b><span>Pagos</span></div></div>
+        <div class="col-6 col-md-3"><div class="ins-num amarelo"><b>{{ pendentes }}</b><span>Pendentes</span></div></div>
+        <div class="col-6 col-md-3"><div class="ins-num"><b>{% if recebido is not None %}R$ {{ recebido|floatformat:"2g" }}{% else %}—{% endif %}</b><span>Recebido{% if a_receber %} · falta R$ {{ a_receber|floatformat:"2g" }}{% endif %}</span></div></div>
+    </div>
+
+    {% if inscricoes %}
+    <div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <thead class="table-dark"><tr><th>#</th><th>Jogador</th><th>Apelido N01</th><th>Inscrito em</th><th>Pagamento</th><th></th></tr></thead>
+        <tbody>
+        {% for i in inscricoes %}
+        <tr id="i{{ i.pk }}" class="{% if i.pago %}ins-pago{% endif %}">
+            <td class="text-muted">{{ forloop.counter }}</td>
+            <td class="fw-bold">{{ i.nome }}{% if i.jogador.email %}<div class="small text-muted fw-normal">{{ i.jogador.email }}</div>{% endif %}</td>
+            <td>{{ i.apelido_n01|default:"—" }}</td>
+            <td class="small">{{ i.criada_em|date:"d/m/Y H:i" }}</td>
+            <td>
+                <form method="post" action="{% url 'inscricoes:marcar_pago' i.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    {% if i.pago %}
+                    <button type="submit" class="btn btn-sm btn-success" title="Clique para desfazer"><i class="bi bi-check-circle-fill"></i> Pago{% if i.pago_em %} em {{ i.pago_em|date:"d/m" }}{% endif %}</button>
+                    {% else %}
+                    <button type="submit" class="btn btn-sm btn-outline-warning text-dark"><i class="bi bi-hourglass-split"></i> Marcar como pago</button>
+                    {% endif %}
+                </form>
+            </td>
+            <td class="text-end">
+                <form method="post" action="{% url 'inscricoes:remover' i.pk %}" class="d-inline" onsubmit="return confirm('Remover a inscrição de {{ i.nome|escapejs }}? Não tem volta.');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Remover inscrição"><i class="bi bi-trash"></i></button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    <div class="card mt-3 ins-lista-n01">
+        <div class="card-header d-flex justify-content-between align-items-center"><span><i class="bi bi-list-ol"></i> Lista para montar o torneio no N01</span><button type="button" class="btn btn-sm btn-primary" data-copiar-de="#lista-n01"><i class="bi bi-clipboard"></i> Copiar lista</button></div>
+        <div class="card-body">
+            <p class="small text-muted">Um nome por linha, em ordem alfabética: o apelido do N01 quando o jogador tem um no perfil, senão o nome do cadastro. Inclui quem ainda não pagou.</p>
+            <textarea id="lista-n01" class="form-control" rows="8" readonly>{{ lista_n01 }}</textarea>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted">Ninguém se inscreveu ainda.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block jslib %}
+{% include '_copiar.html' %}
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ evento.title }} | OBD{% endblock %}
+{% block og_title %}{{ evento.title }}{% endblock %}
+
+{% block styles %}
+<style>
+    .card.evento-card { background: #fff; color: #1f2937; }
+    .evento-card { border: 0; border-top: 5px solid var(--dartboard-red, #b91d47); box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+    .evento-card .evento-titulo, .evento-card h2 { font-weight: 800; color: #1f2937; }
+    .evento-card .text-muted { color: #6b7280 !important; }
+    .evento-info dt { color: #6b7280; font-size: .8rem; text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+    .evento-info dd { font-size: 1.05rem; margin-bottom: .9rem; color: #1f2937; }
+    .evento-flyer { max-width: 100%; border-radius: 8px; cursor: zoom-in; }
+    .ins-caixa { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1.1rem 1.2rem; }
+    .ins-caixa h2 { font-size: 1.15rem; font-weight: 800; color: #1f2937; }
+    .ins-status { display: inline-block; border-radius: 999px; padding: .2rem .75rem; font-weight: 700; font-size: .85rem; }
+    .ins-status.pendente { background: #fef3c7; color: #92400e; }
+    .ins-status.pago { background: #d1fae5; color: #065f46; }
+    .ins-pix { margin: .8rem 0; }
+    .ins-pix-linha { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .45rem 0; border-bottom: 1px dashed #e5e7eb; flex-wrap: wrap; }
+    .ins-pix-linha span { color: #6b7280; font-size: .9rem; }
+    .ins-pix-linha strong { color: #1f2937; }
+    .ins-chave { font-size: 1rem; color: #1f2937; }
+    .ins-lista { columns: 2; column-gap: 2rem; padding-left: 1.4rem; margin: 0; }
+    .ins-lista li { break-inside: avoid; padding: .15rem 0; color: #1f2937; }
+    @media (max-width: 575.98px) { .ins-lista { columns: 1; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4" style="margin-bottom: 90px;">
+    <p><a href="{% url 'events' %}" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Calendário de eventos</a></p>
+    {% include '_mensagens.html' %}
+
+    <div class="card evento-card mb-4">
+        <div class="card-body p-4">
+            <div class="row g-4">
+                <div class="{% if evento.flyer %}col-lg-8{% else %}col-12{% endif %}">
+                    <p class="text-muted mb-1">{{ evento.get_event_type_display }}</p>
+                    <h1 class="evento-titulo h2 mb-4">{{ evento.title }}</h1>
+                    <dl class="evento-info">
+                        <dt><i class="bi bi-calendar3"></i> Data</dt>
+                        <dd>{{ evento.event_date|date:"l, d/m/Y" }}{% if evento.end_date and evento.end_date.date != evento.event_date.date %} até {{ evento.end_date|date:"l, d/m/Y" }}{% endif %}</dd>
+                        <dt><i class="bi bi-geo-alt"></i> Local</dt>
+                        <dd>{{ evento.location|default:"Local não informado" }}</dd>
+                        {% if evento.description %}
+                        <dt><i class="bi bi-card-text"></i> Descrição</dt>
+                        <dd class="small">{{ evento.description|linebreaksbr }}</dd>
+                        {% endif %}
+                    </dl>
+
+                    {% if evento.inscricoes_pelo_site %}
+                    <div class="ins-caixa" id="inscricao">
+                        <h2><i class="bi bi-pencil-square"></i> Inscrição</h2>
+                        {% if minha %}
+                            <p class="mb-2">Você está inscrito. Situação: {% if minha.pago %}<span class="ins-status pago"><i class="bi bi-check-circle"></i> pagamento confirmado</span>{% else %}<span class="ins-status pendente"><i class="bi bi-hourglass-split"></i> aguardando pagamento</span>{% endif %}</p>
+                            {% if not minha.pago %}
+                            <p class="small text-muted mb-1">A inscrição fica confirmada depois do pagamento por Pix. A OBD confere e marca aqui.</p>
+                            {% include '_pix_instrucoes.html' %}
+                            {% if evento.inscricoes_abertas %}
+                            <form method="post" action="{% url 'inscricoes:cancelar' evento.pk %}" onsubmit="return confirm('Cancelar sua inscrição neste evento?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-circle"></i> Cancelar minha inscrição</button>
+                            </form>
+                            {% endif %}
+                            {% else %}
+                            <p class="small text-muted mb-0">Para cancelar depois do pagamento, fale com a OBD.</p>
+                            {% endif %}
+                        {% elif evento.inscricoes_abertas %}
+                            <p class="mb-2">Inscrições abertas até <strong>{{ evento.fim_das_inscricoes|date:"d/m/Y \à\s H:i" }}</strong>.</p>
+                            {% include '_pix_instrucoes.html' %}
+                            {% if user.is_authenticated %}
+                            <form method="post" action="{% url 'inscricoes:inscrever' evento.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-lg"><i class="bi bi-pencil-square"></i> Inscrever-me</button>
+                            </form>
+                            <p class="small text-muted mt-2 mb-0">Depois de se inscrever, você recebe por e-mail os dados do Pix. A inscrição fica confirmada depois do pagamento.</p>
+                            {% else %}
+                            <a href="{% url 'players:login' %}?next={{ request.path|urlencode }}" class="btn btn-danger btn-lg"><i class="bi bi-box-arrow-in-right"></i> Entrar para me inscrever</a>
+                            <p class="small text-muted mt-2 mb-0">A inscrição é feita por quem tem cadastro na OBD. Ainda não tem? <a href="/subscribe/">Cadastre-se</a>.</p>
+                            {% endif %}
+                        {% else %}
+                            <p class="mb-0 text-muted">As inscrições pelo site estão encerradas.</p>
+                        {% endif %}
+                    </div>
+                    {% elif evento.registration_link %}
+                    <a href="{{ evento.registration_link }}" target="_blank" rel="noopener" class="btn btn-danger"><i class="bi bi-box-arrow-up-right"></i> Inscrições</a>
+                    {% endif %}
+                </div>
+                {% if evento.flyer %}
+                <div class="col-lg-4">
+                    <img src="{{ evento.flyer.url }}" class="evento-flyer" alt="Flyer do evento" data-bs-toggle="modal" data-bs-target="#flyerModal">
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if mostrar_inscricoes %}
+    <div class="card evento-card mb-4">
+        <div class="card-body p-4">
+            <h2 class="h4 fw-bold mb-3"><i class="bi bi-people"></i> Inscritos <span class="badge bg-secondary align-middle">{{ inscritos|length }}</span></h2>
+            {% if inscritos %}
+            <ol class="ins-lista">
+                {% for nome in inscritos %}<li>{{ nome }}</li>{% endfor %}
+            </ol>
+            {% else %}
+            <p class="text-muted mb-0">Ninguém se inscreveu ainda. Seja o primeiro!</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% if evento.flyer %}
+<div class="modal fade" id="flyerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content bg-dark">
+            <div class="modal-header border-0"><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+            <div class="modal-body text-center pt-0"><img src="{{ evento.flyer.url }}" class="img-fluid rounded" alt="Flyer do evento (tamanho original)"></div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block jslib %}
+{% include '_copiar.html' %}
+{% endblock %}
