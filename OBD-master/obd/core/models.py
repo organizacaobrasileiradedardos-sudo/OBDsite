@@ -30,6 +30,9 @@ class Event(models.Model):
     inscricoes_pelo_site = models.BooleanField(
         'Aceita inscrições pelo site', default=False,
         help_text='Mostra o botão "Inscrever-me" no evento para quem tem cadastro no site.')
+    inicio_inscricao = models.DateTimeField(
+        'Início das inscrições', null=True, blank=True,
+        help_text='Hora de Brasília em que o botão "Inscrever-me" aparece. Vazio: abre assim que você salvar.')
     prazo_inscricao = models.DateTimeField(
         'Prazo das inscrições', null=True, blank=True,
         help_text='Até quando o jogador pode se inscrever ou cancelar. Vazio: até o início do evento.')
@@ -57,12 +60,28 @@ class Event(models.Model):
     def fim_das_inscricoes(self):
         return self.prazo_inscricao or self.event_date
 
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        fim = self.prazo_inscricao or self.event_date
+        if self.inicio_inscricao and fim and self.inicio_inscricao >= fim:
+            raise ValidationError({'inicio_inscricao': 'O início das inscrições tem que ser antes do prazo '
+                                                       '(ou, sem prazo, antes do início do evento).'})
+
+    @property
+    def inscricoes_ainda_nao_abriram(self):
+        """Inscrições ligadas, mas com início marcado para mais tarde (hora de Brasília)."""
+        from obd.core.datas import agora_no_relogio_da_obd
+        return (self.is_active and self.inscricoes_pelo_site and self.inicio_inscricao is not None
+                and agora_no_relogio_da_obd() < self.inicio_inscricao)
+
     @property
     def inscricoes_abertas(self):
-        """Dá para se inscrever (ou cancelar) agora? Prazo em hora de Brasília (core/datas.py)."""
+        """Dá para se inscrever (ou cancelar) agora? Início e prazo em hora de Brasília (core/datas.py)."""
         from obd.core.datas import agora_no_relogio_da_obd
+        agora = agora_no_relogio_da_obd()
         return (self.is_active and self.inscricoes_pelo_site
-                and agora_no_relogio_da_obd() < self.fim_das_inscricoes)
+                and (self.inicio_inscricao is None or self.inicio_inscricao <= agora)
+                and agora < self.fim_das_inscricoes)
 
 
 class News(models.Model):

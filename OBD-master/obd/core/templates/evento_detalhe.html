@@ -80,6 +80,9 @@
                             <a href="{% url 'players:login' %}?next={{ request.path|urlencode }}" class="btn btn-danger btn-lg"><i class="bi bi-box-arrow-in-right"></i> Entrar para me inscrever</a>
                             <p class="small text-muted mt-2 mb-0">A inscrição é feita por quem tem cadastro na OBD. Ainda não tem? <a href="/subscribe/">Cadastre-se</a>.</p>
                             {% endif %}
+                        {% elif evento.inscricoes_ainda_nao_abriram %}
+                            <p class="mb-2"><i class="bi bi-clock"></i> Inscrições abrem em <strong>{{ evento.inicio_inscricao|date:"d/m/Y \à\s H:i" }}</strong> e vão até <strong>{{ evento.fim_das_inscricoes|date:"d/m/Y \à\s H:i" }}</strong>.</p>
+                            {% if evento.valor_inscricao is not None %}<p class="mb-0 text-muted small">Valor da inscrição: R$ {{ evento.valor_inscricao|floatformat:2 }}, pago por Pix depois de se inscrever.</p>{% endif %}
                         {% else %}
                             <p class="mb-0 text-muted">As inscrições pelo site estão encerradas.</p>
                         {% endif %}

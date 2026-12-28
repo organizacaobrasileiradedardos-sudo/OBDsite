@@ -749,6 +749,7 @@
           <thead><tr><th>Campo</th><th>Observação</th></tr></thead>
           <tbody>
             <tr><td><code>inscricoes_pelo_site</code></td><td>Liga o botão “Inscrever-me” na página do evento</td></tr>
+            <tr><td><code>inicio_inscricao</code></td><td>A partir de quando dá para se inscrever, em hora de Brasília. Vazio: abre assim que o evento é salvo com as inscrições ligadas. Tem que ser antes do prazo</td></tr>
             <tr><td><code>prazo_inscricao</code></td><td>Até quando dá para se inscrever ou cancelar, em hora de Brasília. Vazio: até o início do evento (<code>event_date</code>)</td></tr>
             <tr><td><code>valor_inscricao</code></td><td>Valor em R$, mostrado na página e no e-mail. Vazio: “valor a confirmar pela OBD”</td></tr>
             <tr><td><code>registration_link</code></td><td>Link de inscrição <strong>fora</strong> do site (formulário, WhatsApp). Só aparece se as inscrições pelo site estiverem desligadas</td></tr>
@@ -1413,6 +1414,12 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
         quiser, o prazo. O evento passa a aparecer em “Inscrições abertas”, no topo do calendário. Ao
         tocar no evento dentro do calendário, aparece o botão que leva à página dele.</p>
 
+      <p><strong>Abrir as inscrições numa data marcada:</strong> preencha também <em>Início das
+        inscrições</em>. Até essa hora, a página do evento mostra “Inscrições abrem em…”, com o prazo e
+        o valor, mas sem o botão de inscrição, e o evento não entra em “Inscrições abertas”. No painel
+        aparece a etiqueta “abrem em”. Na hora marcada o botão aparece sozinho, sem ninguém mexer em
+        nada.</p>
+
       <p><strong>O painel</strong> (<em>Inscrições em Torneios</em>, no menu do administrador) mostra
         cada torneio com inscritos, pagos e pendentes. Na tela de um torneio:</p>
       <ul>
@@ -1424,11 +1431,11 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
       </ul>
 
       <div class="alerta">
-        <span class="tarja-rot">O prazo é em hora de Brasília</span>
+        <span class="tarja-rot">O início e o prazo são em hora de Brasília</span>
         <p>O servidor roda com <code>TIME_ZONE = 'UTC'</code>, e o admin grava a hora exatamente como foi
           digitada: “23:59” vira 23:59 UTC, embora quem digitou quisesse dizer 23:59 de Brasília. Por
           isso o aviso “Você está 3 horas atrás do horário do servidor” no formulário. Comparar o prazo
-          com o relógio real do servidor fecharia as inscrições 3 horas antes da hora. A comparação usa
+          com o relógio real do servidor fecharia as inscrições 3 horas antes da hora (e as abriria 3 horas antes também). A comparação usa
           <code>agora_no_relogio_da_obd()</code>, em <code>core/datas.py</code>, que devolve a hora de
           Brasília no mesmo formato em que as datas estão gravadas.</p>
       </div>

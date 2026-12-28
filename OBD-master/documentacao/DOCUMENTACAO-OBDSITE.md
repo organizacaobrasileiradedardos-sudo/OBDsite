@@ -283,6 +283,7 @@ flyer, guarda os dados da inscrição pelo site (ver 5.16):
 | Campo | Observação |
 |---|---|
 | `inscricoes_pelo_site` | Liga o botão "Inscrever-me" na página do evento |
+| `inicio_inscricao` | A partir de quando dá para se inscrever, em hora de Brasília. Vazio: abre assim que o evento é salvo com as inscrições ligadas. Tem que ser antes do prazo |
 | `prazo_inscricao` | Até quando dá para se inscrever ou cancelar, em hora de Brasília. Vazio: até o início do evento (`event_date`) |
 | `valor_inscricao` | Valor em R$, mostrado na página e no e-mail. Vazio: "valor a confirmar pela OBD" |
 | `registration_link` | Link de inscrição **fora** do site (formulário, WhatsApp). Só aparece se as inscrições pelo site estiverem desligadas |
@@ -865,6 +866,11 @@ o evento, marque *Aceita inscrições pelo site* e preencha o valor e, se quiser
 O evento passa a aparecer em "Inscrições abertas", no topo do calendário. Ao tocar no
 evento dentro do calendário, aparece o botão que leva à página dele.
 
+**Abrir as inscrições numa data marcada:** preencha também *Início das inscrições*. Até
+essa hora, a página do evento mostra "Inscrições abrem em…", com o prazo e o valor, mas sem o
+botão de inscrição, e o evento não entra em "Inscrições abertas". No painel aparece a
+etiqueta "abrem em". Na hora marcada o botão aparece sozinho, sem ninguém mexer em nada.
+
 **O painel** (*Inscrições em Torneios*, no menu do administrador) mostra cada torneio com
 inscritos, pagos e pendentes. Na tela de um torneio:
 - um clique marca ou desmarca "pago";
@@ -873,11 +879,11 @@ inscritos, pagos e pendentes. Na tela de um torneio:
   torneio no N01. Sai o apelido do N01 quando o jogador tem um no perfil, senão o nome do
   cadastro, e a lista inclui quem ainda não pagou.
 
-**O prazo é em hora de Brasília.** O servidor roda com `TIME_ZONE = 'UTC'`, e o admin grava
+**O início e o prazo são em hora de Brasília.** O servidor roda com `TIME_ZONE = 'UTC'`, e o admin grava
 a hora exatamente como foi digitada: "23:59" vira 23:59 UTC, embora quem digitou quisesse
 dizer 23:59 de Brasília. Por isso o aviso "Você está 3 horas atrás do horário do servidor"
 no formulário. Comparar o prazo com o relógio real do servidor fecharia as inscrições
-3 horas antes da hora. A comparação usa `agora_no_relogio_da_obd()`, em `core/datas.py`,
+3 horas antes da hora (e as abriria 3 horas antes também). A comparação usa `agora_no_relogio_da_obd()`, em `core/datas.py`,
 que devolve a hora de Brasília no mesmo formato em que as datas estão gravadas.
 
 O código está em `obd/dashboards/players/inscricoes/`.

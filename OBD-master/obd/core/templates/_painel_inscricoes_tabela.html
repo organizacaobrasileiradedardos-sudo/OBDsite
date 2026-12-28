@@ -7,7 +7,7 @@
     <tr>
         <td class="fw-bold">{{ e.title }}</td>
         <td>{{ e.event_date|date:"d/m/Y" }}</td>
-        <td>{% if e.inscricoes_abertas %}<span class="badge bg-success">abertas até {{ e.fim_das_inscricoes|date:"d/m H:i" }}</span>{% elif e.inscricoes_pelo_site %}<span class="badge bg-secondary">encerradas</span>{% else %}<span class="badge bg-light text-dark">desligadas</span>{% endif %}</td>
+        <td>{% if e.inscricoes_abertas %}<span class="badge bg-success">abertas até {{ e.fim_das_inscricoes|date:"d/m H:i" }}</span>{% elif e.inscricoes_ainda_nao_abriram %}<span class="badge bg-warning text-dark">abrem em {{ e.inicio_inscricao|date:"d/m H:i" }}</span>{% elif e.inscricoes_pelo_site %}<span class="badge bg-secondary">encerradas</span>{% else %}<span class="badge bg-light text-dark">desligadas</span>{% endif %}</td>
         <td class="text-center">{{ e.total }}</td>
         <td class="text-center text-success fw-bold">{{ e.pagos }}</td>
         <td class="text-center text-warning fw-bold">{{ e.pendentes }}</td>

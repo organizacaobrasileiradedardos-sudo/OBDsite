@@ -26,10 +26,11 @@ class EventAdmin(admin.ModelAdmin):
             'fields': ('flyer',)
         }),
         ('Inscrições pelo site', {
-            'fields': ('inscricoes_pelo_site', 'prazo_inscricao', 'valor_inscricao'),
+            'fields': ('inscricoes_pelo_site', 'inicio_inscricao', 'prazo_inscricao', 'valor_inscricao'),
             'description': 'Quem tem cadastro se inscreve pela página do evento e recebe por e-mail a chave Pix '
                            'da OBD. Você acompanha e marca os pagamentos em "Inscrições em Torneios", no painel '
-                           'do administrador.'
+                           'do administrador. Início e prazo são em hora de Brasília: digite como no relógio, '
+                           'sem descontar o aviso de "3 horas atrás do servidor".'
         }),
         ('Configurações', {
             'fields': ('registration_link', 'is_active'),
