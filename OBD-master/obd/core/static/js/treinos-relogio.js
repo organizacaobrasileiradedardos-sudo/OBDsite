@@ -66,7 +66,8 @@
   let modoResumo = modoSel;
 
   let pending = 0, falhou = false, chain = Promise.resolve();
-  let cancArm = false, cancT;   // botão Cancelar treino (primeiro toque arma, o segundo apaga)
+  let cancArm = false, cancT;
+  let terminouAgora = null;   // id do treino concluído nesta visita à página (para o Desfazer)   // botão Cancelar treino (primeiro toque arma, o segundo apaga)
   function save(t) {
     const body = JSON.stringify({ tipo: 'relogio', codigo: t.id, data: t.data, dados: { criadoEm: t.criadoEm, modo: t.modo, bull: !!t.bull, dardos: t.dardos } });
     pending++; linhaSalvo();
@@ -122,7 +123,7 @@
     const antes = resumo(t);
     t.dardos.push(acertou ? 1 : 0); save(t);
     const r = resumo(t);
-    if (r.completo) toast(`Volta completa em ${r.n} dardos!`);
+    if (r.completo) { terminouAgora = t.id; toast(`Volta completa em ${r.n} dardos!`); }
     else if (acertou) { const k = r.porNumero[r.porNumero.length - 1]; toast(`${rotulo(t.modo, antes.alvo)} ${k === 1 ? 'de primeira' : `em ${k} dardos`}. Agora o ${rotulo(t.modo, r.alvo)}.`); }
     render();
   }
@@ -185,11 +186,18 @@
   // ---------- lançamento ----------
   function renderLanc() {
     const t = atual();
-    const show = t || sessoes[sessoes.length - 1] || null;
+    // Sem treino em andamento o painel fica limpo, pronto para o próximo: o treino que
+    // acabou continua no resumo e no histórico, e aqui só fica uma linha com o resultado.
+    // (Até 29/12/2026 a grade seguia mostrando os dardos do último treino.)
+    const ult = sessoes[sessoes.length - 1] || null;
+    const show = t;
     const r = show ? resumo(show) : null;
+    const ru = !t && ult && ult.dardos.length ? resumo(ult) : null;
     const modo = t ? t.modo : modoSel;
-    $('#rel-tit').textContent = t ? `Treino nos ${MODOS[t.modo].nome.toLowerCase()}` : show ? `Último treino: ${MODOS[show.modo].nome.toLowerCase()}` : 'Nenhum treino ainda';
-    $('#rel-meta').textContent = show ? idLabel(show.id) : 'Escolha a área e toque em Novo treino.';
+    $('#rel-tit').textContent = t ? `Treino nos ${MODOS[t.modo].nome.toLowerCase()}` : ult ? 'Nenhum treino em andamento' : 'Nenhum treino ainda';
+    $('#rel-meta').textContent = t ? idLabel(t.id)
+      : ru ? `Último treino: ${MODOS[ult.modo].nome.toLowerCase()}, ${idLabel(ult.id)}, ${ru.completo ? `concluído em ${ru.n} dardos` : `interrompido em ${ru.acertos}/${totalAlvos(ult)}`}. Escolha a área e toque em Novo treino.`
+        : 'Escolha a área e toque em Novo treino.';
     const chip = $('#rel-chip');
     chip.textContent = !show ? '—' : r.completo ? `Concluído · ${r.n} dardos` : `Em andamento · ${r.acertos}/${totalAlvos(show)}`;
     chip.className = 'tr-chip' + (show ? (r.completo ? ' tr-ok' : ' tr-run') : '');
@@ -212,7 +220,9 @@
     $('#rel-acerto-s').textContent = t ? `no ${rotuloLongo(t.modo, r.alvo)}` : MODOS[modo].curto;
     $('#rel-acerto').disabled = !t;
     $('#rel-erro').disabled = !t;
-    $('#rel-desf').disabled = !(show && show.dardos.length);
+    // Com o painel limpo, o Desfazer só vale para o treino que acabou de terminar nesta visita
+    // (último dardo marcado errado). Um treino de outro dia não reabre por engano.
+    $('#rel-desf').disabled = t ? !t.dardos.length : !(ult && ult.id === terminouAgora && ult.dardos.length);
     const bc = $('#rel-cancelar');
     if (!t) cancArm = false;
     bc.hidden = !t;
@@ -221,7 +231,7 @@
 
     // grade 1–20 e o bull: dardos usados em cada alvo; o da vez fica destacado. Sem treino
     // aberto, a grade segue o último treino (com ou sem bull) ou, sem nenhum, a regra nova.
-    const grade = t || show;
+    const grade = t;
     const qtd = grade ? totalAlvos(grade) : BULL;
     $('#rel-grade').replaceChildren(...Array.from({ length: qtd }, (_, i) => {
       const n = i + 1;

@@ -417,7 +417,7 @@
       <p class="standfirst">Como o site da Organização Brasileira de Dardos funciona: quais telas
         existem, de onde vêm os números que elas mostram e quais regras estão embutidas no código.</p>
       <div class="meta">
-        <span><b>Revisão</b> 28 · dez · 2026</span>
+        <span><b>Revisão</b> 29 · dez · 2026</span>
         <span><b>Stack</b> Django 4.2 · PostgreSQL · Railway</span>
         <span><b>Telas</b> 34 templates</span>
       </div>
@@ -1355,7 +1355,12 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
 
       <p>A tela mostra o número da vez em destaque, os dardos usados, quantos números já foram, a % de
         acerto e a média de dardos por número. Embaixo, uma grade de 1 a 20, mais o bull numa linha
-        inteira, com quantos dardos cada alvo levou. A mão de 3 dardos aparece só para acompanhar, porque não muda a regra. No
+        inteira, com quantos dardos cada alvo levou. A mão de 3 dardos aparece só para acompanhar, porque não muda a regra.
+        <strong>Quando o treino termina, o painel fica limpo</strong>, pronto para o próximo, e só uma
+        linha lembra o resultado (“Último treino: simples, …, concluído em 23 dardos”). O treino continua
+        no resumo e no histórico. O <em>Desfazer</em> ainda reabre o treino que acabou de terminar, para
+        corrigir o último dardo, mas só na mesma visita à página: um treino de outro dia não reabre por
+        engano. Até 29/12/2026 a grade seguia mostrando os dardos do último treino. No
         computador, a tecla <strong>1</strong> é Acertou e a <strong>0</strong> é Errou, também pelo
         teclado numérico lateral.</p>
 

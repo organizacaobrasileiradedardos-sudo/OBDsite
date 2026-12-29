@@ -2,7 +2,7 @@
 
 **Organização Brasileira de Dardos — obdardos.com.br**
 
-Última revisão: 28 de dezembro de 2026.
+Última revisão: 29 de dezembro de 2026.
 
 Este documento descreve como o site funciona por dentro: quais telas existem, o que
 cada uma faz, de onde vêm os números que elas mostram e quais regras de negócio estão
@@ -812,6 +812,11 @@ gráficos comparam só treinos com o bull, para não misturar voltas de tamanhos
 A tela mostra o número da vez em destaque, os dardos usados, quantos números já foram, a %
 de acerto e a média de dardos por número. Embaixo, uma grade de 1 a 20, mais o bull numa linha
 inteira, com quantos dardos cada alvo levou. A mão de 3 dardos aparece só para acompanhar, porque não muda a regra.
+**Quando o treino termina, o painel fica limpo**, pronto para o próximo, e só uma linha
+lembra o resultado ("Último treino: simples, …, concluído em 23 dardos"). O treino continua
+no resumo e no histórico. O *Desfazer* ainda reabre o treino que acabou de terminar, para
+corrigir o último dardo, mas só na mesma visita à página: um treino de outro dia não reabre
+por engano. Até 29/12/2026 a grade seguia mostrando os dardos do último treino.
 No computador, a tecla **1** é Acertou e a **0** é Errou, também pelo teclado numérico lateral.
 
 O resumo e os gráficos são **separados por área**, porque 30 dardos é ótimo nos triplos e
