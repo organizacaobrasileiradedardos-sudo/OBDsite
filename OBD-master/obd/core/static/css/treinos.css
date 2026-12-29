@@ -119,6 +119,9 @@
 #tr-app .tr-table th:first-child, #tr-app .tr-table td:first-child { text-align: left; }
 #tr-app .tr-table th { position: sticky; top: 0; color: var(--tr-muted); font-size: 12px; font-family: var(--tr-display); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; z-index: 1; }
 #tr-app .tr-table th button { all: unset; cursor: pointer; }
+#tr-app .tr-table th button:hover { color: var(--tr-ink); }
+#tr-app .tr-table th button:focus-visible { outline: 2px solid var(--tr-green); outline-offset: 2px; border-radius: 3px; }
+#tr-app .tr-table th[aria-sort="ascending"], #tr-app .tr-table th[aria-sort="descending"] { color: var(--tr-ink); }
 #tr-app .tr-table .tr-c { text-align: center; }
 #tr-app .tr-table td.tr-pts { color: var(--tr-muted); }
 

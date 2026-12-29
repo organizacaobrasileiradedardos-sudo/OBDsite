@@ -291,11 +291,15 @@
     $('#rs-tab tbody').replaceChildren(...sessoes.filter((s) => s.dardos.length).slice().reverse().map((s) => {
       const r = resumo(s);
       const tr = document.createElement('tr');
-      [dataBR(s.data), MODOS[s.modo].nome + (s.bull ? '' : ' (sem bull)'), `${r.acertos}/${totalAlvos(s)}`, String(r.n), pct0(r.taxa), r.completo ? 'Concluído' : s === atual() ? 'Em andamento' : 'Interrompido']
-        .forEach((v) => tr.appendChild(el('td', '', v)));
+      // [texto, valor para ordenar]; a data ordena pelo nº do treino, que inclui a hora
+      [[dataBR(s.data), s.id], [MODOS[s.modo].nome + (s.bull ? '' : ' (sem bull)')], [`${r.acertos}/${totalAlvos(s)}`, r.acertos], [String(r.n), r.n], [pct0(r.taxa), r.taxa], [r.completo ? 'Concluído' : s === atual() ? 'Em andamento' : 'Interrompido']]
+        .forEach(([v, k]) => { const td = el('td', '', v); if (k != null) td.dataset.v = String(k); tr.appendChild(td); });
       return tr;
     }));
+    ordenarHist();
   }
+
+  const ordenarHist = window.TreinosOrdenar(document.getElementById('rs-tab'), { col: 0, dir: -1 });
 
   function render() {
     if (bloco.hidden) return;

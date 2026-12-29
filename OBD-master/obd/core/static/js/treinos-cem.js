@@ -369,11 +369,15 @@
     $('#cs-tab tbody').replaceChildren(...sessoes.filter((s) => s.dardos.length).slice().reverse().map((s) => {
       const r = resumo(s);
       const tr = document.createElement('tr');
-      [dataBR(s.data), String(s.alvo), String(r.n), `${r.sec} (${pct0(r.sec / r.n)})`, r.cnt.T, r.cnt.D, r.cnt.S, r.cnt.Lall + r.cnt.Rall, r.cnt.F, dec(r.media), int(r.pts)]
-        .forEach((v) => tr.appendChild(el('td', '', String(v))));
+      // [texto, valor para ordenar]; a data ordena pelo nº do treino, que inclui a hora
+      [[dataBR(s.data), s.id], [s.alvo], [r.n], [`${r.sec} (${pct0(r.sec / r.n)})`, r.sec], [r.cnt.T], [r.cnt.D], [r.cnt.S], [r.cnt.Lall + r.cnt.Rall], [r.cnt.F], [dec(r.media), r.media], [int(r.pts), r.pts]]
+        .forEach(([v, k]) => { const td = el('td', '', String(v)); td.dataset.v = String(k != null ? k : v); tr.appendChild(td); });
       return tr;
     }));
+    ordenarHist();
   }
+
+  const ordenarHist = window.TreinosOrdenar(document.getElementById('cs-tab'), { col: 0, dir: -1 });
 
   function render() {
     if (document.getElementById('tr-cem').hidden) return;

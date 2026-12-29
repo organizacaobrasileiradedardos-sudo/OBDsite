@@ -335,6 +335,12 @@
     const q = $('#tr-reg-busca').value.trim().toLowerCase(), rf = $('#tr-reg-res').value;
     const rows = all.filter((r) => (!rf || r.resultado === rf) && (!q || [dataBR(r.data), r.valor, r.treino].join(' ').toLowerCase().includes(q)));
     rows.sort((a, b) => { const ka = a[sortKey], kb = b[sortKey]; return (ka < kb ? -1 : ka > kb ? 1 : a.ord - b.ord) * sortDir; });
+    app.querySelectorAll('#tr-reg-tab th').forEach((th) => {
+      const b = th.querySelector('button[data-sort]');
+      const ativo = !!b && b.dataset.sort === sortKey;
+      th.setAttribute('aria-sort', ativo ? (sortDir > 0 ? 'ascending' : 'descending') : 'none');
+      if (b) { let s = b.querySelector('.tr-seta'); if (!s) { s = document.createElement('span'); s.className = 'tr-seta'; s.setAttribute('aria-hidden', 'true'); b.append(s); } s.textContent = ativo ? (sortDir > 0 ? ' ▲' : ' ▼') : ''; }
+    });
     $('#tr-reg-cont').textContent = all.length ? `Mostrando ${int(rows.length)} de ${int(all.length)} tentativas. Toque no título de uma coluna para ordenar.` : 'Nenhuma tentativa lançada ainda.';
     $('#tr-reg-tab tbody').replaceChildren(...rows.map((r) => {
       const tr = document.createElement('tr');

@@ -161,7 +161,7 @@
     <div class="tr-card"><h2 class="tr-h2">Triplos por mão</h2><p class="tr-note">Quantas mãos tiveram 0, 1, 2 ou 3 triplos no número.</p><div class="tr-grafico" id="cs-g-tpm"></div></div>
     <div class="tr-card">
       <h2 class="tr-h2">Histórico</h2>
-      <p class="tr-note">Todos os treinos de 100 dardos, do mais recente.</p>
+      <p class="tr-note">Todos os treinos de 100 dardos, do mais recente. Toque no título de uma coluna para ordenar.</p>
       <div class="tr-scroll">
         <table class="tr-table" id="cs-tab"><thead><tr><th>Data</th><th>Nº</th><th>Dardos</th><th>Na seção</th><th>T</th><th>D</th><th>S</th><th>Vizinhos</th><th>Fora</th><th>Média 3d</th><th>Pontos</th></tr></thead><tbody></tbody></table>
       </div>
@@ -214,7 +214,7 @@
     <div class="tr-card"><h2 class="tr-h2">Dardos por número</h2><p class="tr-note">Média de dardos para acertar cada número. Os 3 mais difíceis ficam em vermelho.</p><div class="tr-grafico" id="rs-g-num"></div></div>
     <div class="tr-card">
       <h2 class="tr-h2">Histórico</h2>
-      <p class="tr-note">Todos os treinos de Volta ao Relógio, do mais recente.</p>
+      <p class="tr-note">Todos os treinos de Volta ao Relógio, do mais recente. Toque no título de uma coluna para ordenar.</p>
       <div class="tr-scroll">
         <table class="tr-table" id="rs-tab"><thead><tr><th>Data</th><th>Área</th><th>Números</th><th>Dardos</th><th>Acerto</th><th>Situação</th></tr></thead><tbody></tbody></table>
       </div>
@@ -239,6 +239,7 @@
 {{ sessoes_relogio|json_script:"tr-dados-relogio" }}
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="{% static 'js/treinos-graficos.js' %}"></script>
+<script src="{% static 'js/treinos-ordenar.js' %}"></script>
 <script src="{% static 'js/treinos-fechamentos.js' %}"></script>
 <script src="{% static 'js/treinos-cem.js' %}"></script>
 <script src="{% static 'js/treinos-relogio.js' %}"></script>
