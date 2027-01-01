@@ -1,11 +1,34 @@
 from django.contrib import admin
-from .models import Event, News, NewsImage, Document, TentativaDeLogin
+from .models import BannerInicial, Event, News, NewsImage, Document, TentativaDeLogin
 
 
 class NewsImageInline(admin.TabularInline):
     model = NewsImage
     extra = 1
     fields = ('image', 'caption', 'order')
+
+
+@admin.register(BannerInicial)
+class BannerInicialAdmin(admin.ModelAdmin):
+    list_display = ('titulo', 'inicio', 'fim', 'ativo', 'no_ar')
+    list_filter = ('ativo',)
+    fieldsets = (
+        (None, {
+            'fields': ('titulo', 'video', 'imagem', 'texto_alternativo', 'link'),
+            'description': 'O banner entra no lugar do banner da OBD, no topo da página inicial, e volta sozinho '
+                           'ao normal quando sai do ar. Vídeo toca sem som, em repetição.',
+        }),
+        ('Quando fica no ar', {
+            'fields': ('inicio', 'fim', 'ativo'),
+            'description': 'Digite em hora de Brasília, como no relógio, sem descontar o aviso de '
+                           '"3 horas atrás do servidor". Com dois banners no ar ao mesmo tempo, vale o que '
+                           'começou por último.',
+        }),
+    )
+
+    @admin.display(boolean=True, description='No ar agora')
+    def no_ar(self, obj):
+        return obj.esta_no_ar
 
 
 @admin.register(Event)

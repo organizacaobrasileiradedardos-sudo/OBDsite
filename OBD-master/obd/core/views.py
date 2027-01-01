@@ -14,7 +14,7 @@ from django.db.models import Sum, Min, Q, Max, F
 
 from obd.core import tournament_categories
 from obd.core.datas import hoje_na_obd
-from obd.core.models import TournamentResult, PlayerTournamentStat
+from obd.core.models import BannerInicial, TournamentResult, PlayerTournamentStat
 from obd.core.obdlib.webscraping.n01 import refresh_tournaments
 
 # Etapas com várias divisões (ex: "1ª ETAPA LIGA NACIONAL OBD 2026 - DIVISÃO A")
@@ -211,6 +211,7 @@ def index(request):
         'etapas_list': etapas_list,
         'selected_etapa': selected_etapa,
         'obd_numbers': obd_numbers,
+        'banner': BannerInicial.no_ar(),
     }
 
     return render(request, 'index.html', context)

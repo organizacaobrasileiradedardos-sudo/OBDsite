@@ -417,7 +417,7 @@
       <p class="standfirst">Como o site da Organização Brasileira de Dardos funciona: quais telas
         existem, de onde vêm os números que elas mostram e quais regras estão embutidas no código.</p>
       <div class="meta">
-        <span><b>Revisão</b> 29 · dez · 2026</span>
+        <span><b>Revisão</b> 1 · jan · 2027</span>
         <span><b>Stack</b> Django 4.2 · PostgreSQL · Railway</span>
         <span><b>Telas</b> 34 templates</span>
       </div>
@@ -522,7 +522,7 @@
         <table>
           <thead><tr><th>URL</th><th>View</th><th>Template</th><th>O que faz</th></tr></thead>
           <tbody>
-            <tr><td><code>/</code></td><td><code>index</code></td><td><code>index.html</code></td><td>Home: estatísticas gerais, campeões da etapa, notícias e documentos recentes</td></tr>
+            <tr><td><code>/</code></td><td><code>index</code></td><td><code>index.html</code></td><td>Home: banner (ver 5.17), estatísticas gerais, campeões da etapa, notícias e documentos recentes</td></tr>
             <tr><td><code>/obd/players/</code></td><td><code>public_players</code></td><td><code>user_public_players.html</code></td><td>Lista de jogadores; o card inteiro é clicável</td></tr>
             <tr><td><code>/profile/public/&lt;pin&gt;/show/…</code></td><td><code>publicprofile</code></td><td><code>user_public_profile.html</code></td><td>Perfil público do jogador</td></tr>
             <tr><td><code>/profile/claim/&lt;pin&gt;/</code></td><td><code>claim_account</code></td><td><code>claim_account.html</code></td><td>“É você? Reivindique” — assume um cadastro provisório</td></tr>
@@ -783,6 +783,13 @@
       </div>
 
       <p>Quando o jogador cancela, a linha é apagada: só existe inscrição que vale.</p>
+
+      <p><strong><code>BannerInicial</code></strong> (app <code>core</code>) — banner do topo da página
+        inicial, com período no ar (ver 5.17). Campos: <code>titulo</code> (só para o admin),
+        <code>video</code> (Cloudinary, <code>resource_type='video'</code>), <code>imagem</code> (Cloudinary),
+        <code>link</code>, <code>texto_alternativo</code>, <code>inicio</code>, <code>fim</code> (hora de
+        Brasília) e <code>ativo</code>. Precisa de vídeo ou imagem; com os dois, a imagem é a capa do
+        vídeo.</p>
 
       <p><strong><code>News</code>, <code>NewsImage</code>, <code>Document</code></strong> — conteúdo
         editorial, alimentado pelo admin do Django.
@@ -1461,6 +1468,30 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
       </div>
 
       <p>O código está em <code>obd/dashboards/players/inscricoes/</code>.</p>
+
+      <h3><span class="n">5.17</span>Banner da página inicial</h3>
+
+      <p>O banner do topo da página inicial pode ser trocado pelo admin do Django, em <strong>Banners da
+        página inicial</strong>, sem deploy. Cada banner tem um vídeo (mp4) ou uma imagem, e as datas em
+        que <strong>entra</strong> e <strong>sai do ar</strong>. Fora do período de todos os banners, volta
+        sozinho o banner fixo da OBD (<code>static/media/logos/grok-new-banner-obd-menor.png</code>).</p>
+      <ul>
+        <li><strong>Vídeo</strong> toca sozinho, <strong>sem som</strong> e em repetição. Navegador de
+          celular só toca vídeo automaticamente se ele estiver mudo, por isso não há som. A capa, mostrada
+          enquanto o vídeo carrega, é a imagem enviada junto ou, sem ela, o primeiro quadro do vídeo, que o
+          Cloudinary gera sozinho.</li>
+        <li>O banner aparece <strong>inteiro, na proporção do arquivo</strong>, sem corte. O banner fixo da
+          OBD é bem mais largo do que alto (1200×389); um vídeo 16:9 ocupa mais altura na página.</li>
+        <li><strong>Dois banners no ar ao mesmo tempo:</strong> vale o que começou por último.</li>
+        <li><strong>Tirar do ar antes da hora:</strong> desmarque <em>Ativo</em>. O banner fica guardado
+          para reusar.</li>
+        <li><strong>Início e fim são em hora de Brasília</strong>, digitados como no relógio. A comparação
+          usa <code>agora_no_relogio_da_obd()</code>, pelo mesmo motivo do prazo das inscrições (ver
+          5.16).</li>
+        <li>Os arquivos vão para a pasta <code>banners</code> do Cloudinary, a mesma conta dos flyers.</li>
+      </ul>
+
+      <p>O primeiro banner foi o de Feliz Ano Novo de 2027, no ar de 01/01 a 15/01/2027.</p>
     </section>
 
     <!-- ============ 6 ============ -->

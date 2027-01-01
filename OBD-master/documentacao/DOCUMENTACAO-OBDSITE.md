@@ -2,7 +2,7 @@
 
 **Organização Brasileira de Dardos — obdardos.com.br**
 
-Última revisão: 29 de dezembro de 2026.
+Última revisão: 1º de janeiro de 2027.
 
 Este documento descreve como o site funciona por dentro: quais telas existem, o que
 cada uma faz, de onde vêm os números que elas mostram e quais regras de negócio estão
@@ -95,7 +95,7 @@ pertencem a outras áreas. Não há subpastas por app.
 
 | URL | View | Template | O que faz |
 |---|---|---|---|
-| `/` | `core.views.index` | `index.html` | Home: estatísticas gerais, campeões da etapa, notícias e documentos recentes |
+| `/` | `core.views.index` | `index.html` | Home: banner (ver 5.17), estatísticas gerais, campeões da etapa, notícias e documentos recentes |
 | `/obd/players/` | `public_players` | `user_public_players.html` | Lista de jogadores; o card inteiro é clicável e leva ao perfil |
 | `/profile/public/<pin>/show/<nome>-<sobrenome>/` | `profiles.publicprofile` | `user_public_profile.html` | Perfil público do jogador |
 | `/profile/claim/<pin>/` | `profiles.claim_account` | `claim_account.html` | "É você? Reivindique" — assume um cadastro provisório |
@@ -307,6 +307,11 @@ flyer, guarda os dados da inscrição pelo site (ver 5.16):
 | `pago`, `pago_em` | Marcados pelo administrador no painel; `pago_em` em hora de Brasília |
 
 Quando o jogador cancela, a linha é apagada: só existe inscrição que vale.
+
+**`BannerInicial`** (app `core`) — banner do topo da página inicial, com período no ar (ver
+5.17). Campos: `titulo` (só para o admin), `video` (Cloudinary, `resource_type='video'`),
+`imagem` (Cloudinary), `link`, `texto_alternativo`, `inicio`, `fim` (hora de Brasília) e
+`ativo`. Precisa de vídeo ou imagem; com os dois, a imagem é a capa do vídeo.
 
 **`News`, `NewsImage`, `Document`** — conteúdo editorial, alimentado pelo admin
 do Django. `News` tem três campos de endereço que é fácil confundir — `image_url`,
@@ -905,6 +910,27 @@ no formulário. Comparar o prazo com o relógio real do servidor fecharia as ins
 que devolve a hora de Brasília no mesmo formato em que as datas estão gravadas.
 
 O código está em `obd/dashboards/players/inscricoes/`.
+
+### 5.17 Banner da página inicial
+
+O banner do topo da página inicial pode ser trocado pelo admin do Django, em **Banners da
+página inicial**, sem deploy. Cada banner tem um vídeo (mp4) ou uma imagem, e as datas em que
+**entra** e **sai do ar**. Fora do período de todos os banners, volta sozinho o banner fixo
+da OBD (`static/media/logos/grok-new-banner-obd-menor.png`).
+
+- **Vídeo** toca sozinho, **sem som** e em repetição. Navegador de celular só toca vídeo
+  automaticamente se ele estiver mudo, por isso não há som. A capa, mostrada enquanto o
+  vídeo carrega, é a imagem enviada junto ou, sem ela, o primeiro quadro do vídeo, que o
+  Cloudinary gera sozinho.
+- O banner aparece **inteiro, na proporção do arquivo**, sem corte. O banner fixo da OBD é
+  bem mais largo do que alto (1200×389); um vídeo 16:9 ocupa mais altura na página.
+- **Dois banners no ar ao mesmo tempo:** vale o que começou por último.
+- **Tirar do ar antes da hora:** desmarque *Ativo*. O banner fica guardado para reusar.
+- **Início e fim são em hora de Brasília**, digitados como no relógio. A comparação usa
+  `agora_no_relogio_da_obd()`, pelo mesmo motivo do prazo das inscrições (ver 5.16).
+- Os arquivos vão para a pasta `banners` do Cloudinary, a mesma conta dos flyers.
+
+O primeiro banner foi o de Feliz Ano Novo de 2027, no ar de 01/01 a 15/01/2027.
 
 ---
 

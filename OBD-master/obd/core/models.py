@@ -302,3 +302,68 @@ class TentativaDeLogin(models.Model):
 
     def __str__(self):
         return f'{self.identificador or "(sem usuário)"} em {self.criado_em:%d/%m/%Y %H:%M}'
+
+
+class BannerInicial(models.Model):
+    """Banner do topo da página inicial, com data para entrar e sair do ar (seção 5.17).
+
+    Fora do período de todos os banners, a página mostra o banner fixo da OBD
+    (static/media/logos/grok-new-banner-obd-menor.png). Com dois no ar ao mesmo tempo,
+    vale o que começou por último.
+
+    Início e fim são digitados no admin em hora de Brasília e gravados como se fossem UTC
+    (armadilha do CLAUDE.md): por isso a comparação usa agora_no_relogio_da_obd().
+    """
+
+    titulo = models.CharField('Nome', max_length=120, help_text='Só para você achar o banner aqui no admin. Não aparece no site.')
+    video = CloudinaryField('Vídeo (mp4)', resource_type='video', folder='banners', blank=True, null=True,
+                            help_text='Toca sozinho, sem som e em repetição. Prefira vídeos curtos e leves (até uns 10 MB).')
+    imagem = CloudinaryField('Imagem', folder='banners', blank=True, null=True,
+                             help_text='Use no lugar do vídeo. Com os dois, a imagem vira a capa que aparece enquanto o vídeo carrega.')
+    link = models.URLField('Link ao tocar no banner', blank=True, help_text='Opcional. Vazio: o banner não é clicável.')
+    texto_alternativo = models.CharField('Descrição', max_length=200, default='Banner da OBD',
+                                         help_text='Lida em voz alta para quem usa leitor de tela. Ex.: "Feliz Ano Novo da OBD".')
+    inicio = models.DateTimeField('Entra no ar em', help_text='Hora de Brasília, como no relógio.')
+    fim = models.DateTimeField('Sai do ar em', help_text='Hora de Brasília. Para ficar até o dia 15 inteiro, ponha 15 às 23:59.')
+    ativo = models.BooleanField('Ativo', default=True, help_text='Desmarque para tirar do ar antes da hora, sem apagar.')
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'banner da página inicial'
+        verbose_name_plural = 'banners da página inicial'
+        ordering = ('-inicio',)
+
+    def __str__(self):
+        return self.titulo
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        erros = {}
+        if not self.video and not self.imagem:
+            erros['video'] = 'Envie um vídeo ou uma imagem.'
+        if self.inicio and self.fim and self.fim <= self.inicio:
+            erros['fim'] = 'A saída tem que ser depois da entrada.'
+        if erros:
+            raise ValidationError(erros)
+
+    @classmethod
+    def no_ar(cls):
+        """O banner que a página inicial deve mostrar agora, ou None (banner fixo da OBD)."""
+        from obd.core.datas import agora_no_relogio_da_obd
+        agora = agora_no_relogio_da_obd()
+        return cls.objects.filter(ativo=True, inicio__lte=agora, fim__gt=agora).order_by('-inicio').first()
+
+    @property
+    def esta_no_ar(self):
+        from obd.core.datas import agora_no_relogio_da_obd
+        agora = agora_no_relogio_da_obd()
+        return bool(self.ativo and self.inicio <= agora < self.fim)
+
+    @property
+    def capa_url(self):
+        """Capa do vídeo enquanto ele carrega: a imagem enviada ou o 1º quadro do próprio vídeo."""
+        if self.imagem:
+            return self.imagem.url
+        if self.video:
+            return self.video.build_url(format='jpg')
+        return ''

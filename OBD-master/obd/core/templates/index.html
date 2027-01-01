@@ -58,11 +58,22 @@
         <!-- Main Content -->
         <div class="col-lg-10">
 
-            <!-- Hero Banner -->
+            <!-- Hero Banner: o banner do admin que estiver no ar (seção 5.17) ou o fixo da OBD -->
             <div class="mb-2 d-flex justify-content-center">
+            {% if banner %}
+                {% if banner.link %}<a href="{{ banner.link }}" class="d-block w-100">{% endif %}
+                {% if banner.video %}
+                <video class="rounded shadow-lg w-100 d-block" autoplay muted loop playsinline preload="auto" poster="{{ banner.capa_url }}" aria-label="{{ banner.texto_alternativo }}">
+                    <source src="{{ banner.video.url }}" type="video/mp4">
+                </video>
+                {% else %}
+                <img src="{{ banner.imagem.url }}" class="img-fluid rounded shadow-lg w-100" alt="{{ banner.texto_alternativo }}">
+                {% endif %}
+                {% if banner.link %}</a>{% endif %}
+            {% else %}
             <img src="{% static 'media/logos/grok-new-banner-obd-menor.png' %}" class="img-fluid rounded shadow-lg w-100"
                 alt="OBD Banner">
-                 <!--style="max-height: 220px; object-fit: cover;">-->
+            {% endif %}
             </div>
 
             <!-- Welcome Card -->
