@@ -86,7 +86,9 @@ acesso público do banco, que foi desligado de propósito.
 - **"Hoje" e "este ano" saem de `hoje_na_obd()`**, em `core/datas.py`. O servidor roda em
   UTC, e nele o dia vira às 21h de Brasília. **Hora digitada no admin** (prazo de inscrição,
   data de evento) fica gravada como se fosse UTC: compare com `agora_no_relogio_da_obd()`,
-  nunca com `timezone.now()`, senão o prazo vence 3 horas antes.
+  nunca com `timezone.now()`, senão o prazo vence 3 horas antes. Os botões "Hoje" e "Agora"
+  do admin também dão hora de Brasília, por causa de `obd/templates/admin/base_site.html`:
+  não apague esse arquivo.
 - **Nunca ponha um `Decimal` em `<input type="number">`.** Em pt-br ele sai como `400,00`, o
   navegador mostra o campo vazio, e salvar de novo apaga o valor.
 - **Duas folhas de estilo se atropelam** (`dartboard-theme.css` clara e `style.css`

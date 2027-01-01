@@ -20,9 +20,9 @@ class BannerInicialAdmin(admin.ModelAdmin):
         }),
         ('Quando fica no ar', {
             'fields': ('inicio', 'fim', 'ativo'),
-            'description': 'Digite em hora de Brasília, como no relógio, sem descontar o aviso de '
-                           '"3 horas atrás do servidor". Com dois banners no ar ao mesmo tempo, vale o que '
-                           'começou por último.',
+            'description': 'Hora de Brasília, como no relógio. Os botões "Hoje" e "Agora" já preenchem '
+                           'a hora de Brasília. Com dois banners no ar ao mesmo tempo, vale o que começou '
+                           'por último.',
         }),
     )
 
@@ -52,8 +52,8 @@ class EventAdmin(admin.ModelAdmin):
             'fields': ('inscricoes_pelo_site', 'inicio_inscricao', 'prazo_inscricao', 'valor_inscricao'),
             'description': 'Quem tem cadastro se inscreve pela página do evento e recebe por e-mail a chave Pix '
                            'da OBD. Você acompanha e marca os pagamentos em "Inscrições em Torneios", no painel '
-                           'do administrador. Início e prazo são em hora de Brasília: digite como no relógio, '
-                           'sem descontar o aviso de "3 horas atrás do servidor".'
+                           'do administrador. Início e prazo são em hora de Brasília, como no relógio; os botões '
+                           '"Hoje" e "Agora" já preenchem a hora de Brasília.'
         }),
         ('Configurações', {
             'fields': ('registration_link', 'is_active'),

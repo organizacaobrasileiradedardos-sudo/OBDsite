@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% load tz %}
+{% comment %}
+Faz os botões "Hoje" e "Agora" do admin usarem a hora de Brasília (seção 9 da documentação).
+
+O servidor roda em UTC, e o admin grava a hora como foi digitada; todo o site lê essas horas
+como hora de Brasília (agora_no_relogio_da_obd). Mas os atalhos do calendário e do relógio
+preenchiam a hora do servidor, 3 horas à frente: um banner com "Agora" só entrava no ar
+3 horas depois. O JavaScript do Django calcula essa hora a partir do data-admin-utc-offset
+do <body>; aqui ele passa a valer o fuso de Brasília, antes de os atalhos serem montados
+(eles esperam o evento "load", que vem depois do DOMContentLoaded). Some também o aviso
+"Você está 3 horas atrás do horário do servidor".
+{% endcomment %}
+{% block extrahead %}{{ block.super }}
+<script>document.addEventListener('DOMContentLoaded', function () { document.body.dataset.adminUtcOffset = '{% timezone "America/Sao_Paulo" %}{% now "Z" %}{% endtimezone %}'; });</script>
+{% endblock %}

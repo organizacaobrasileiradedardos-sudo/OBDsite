@@ -1460,11 +1460,11 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
       <div class="alerta">
         <span class="tarja-rot">O início e o prazo são em hora de Brasília</span>
         <p>O servidor roda com <code>TIME_ZONE = 'UTC'</code>, e o admin grava a hora exatamente como foi
-          digitada: “23:59” vira 23:59 UTC, embora quem digitou quisesse dizer 23:59 de Brasília. Por
-          isso o aviso “Você está 3 horas atrás do horário do servidor” no formulário. Comparar o prazo
+          digitada: “23:59” vira 23:59 UTC, embora quem digitou quisesse dizer 23:59 de Brasília. Comparar o prazo
           com o relógio real do servidor fecharia as inscrições 3 horas antes da hora (e as abriria 3 horas antes também). A comparação usa
           <code>agora_no_relogio_da_obd()</code>, em <code>core/datas.py</code>, que devolve a hora de
-          Brasília no mesmo formato em que as datas estão gravadas.</p>
+          Brasília no mesmo formato em que as datas estão gravadas. Os botões “Hoje” e “Agora” do admin
+          também preenchem a hora de Brasília (ver 9.14).</p>
       </div>
 
       <p>O código está em <code>obd/dashboards/players/inscricoes/</code>.</p>
@@ -2250,6 +2250,21 @@ me.phpTournamentStats = me.phpSite + 'n01_stats_t.php';</code></pre>
       <p>Se a captura voltar a falhar com erro de endereço ou de certificado, o diagnóstico é curto:
         baixe a página do torneio, procure o <code>src</code> do <code>n01_data.js</code>, baixe esse
         arquivo e veja o que <code>phpSite</code> diz hoje.</p>
+
+      <h3><span class="n">9.14</span>Os botões “Hoje” e “Agora” do admin preenchiam a hora do servidor</h3>
+
+      <p>Todo o site lê as horas digitadas no admin como hora de Brasília (ver 5.16). Mas os atalhos
+        “Hoje” e “Agora”, ao lado dos campos de data e hora, preenchiam a hora do <strong>servidor</strong>,
+        que roda em UTC, 3 horas à frente. Um banner salvo com “Agora” às 10h50 ficava gravado para as
+        13h50 e só entrava no ar 3 horas depois, e o “Hoje” depois das 21h preenchia o dia seguinte.
+        Aconteceu com o primeiro banner, em 01/01/2027.</p>
+
+      <p>Corrigido em <code>obd/templates/admin/base_site.html</code>, que substitui a tela base do admin
+        (a pasta <code>obd/templates</code> está em <code>TEMPLATES['DIRS']</code>, na frente dos templates
+        dos apps). Ele troca o <code>data-admin-utc-offset</code> do <code>&lt;body&gt;</code>, de onde o
+        JavaScript do Django tira o fuso do servidor, pelo fuso de Brasília. Com isso os atalhos preenchem
+        a hora de Brasília e some o aviso “Você está 3 horas atrás do horário do servidor”. Horas salvas
+        com os atalhos antes dessa correção estão 3 horas à frente.</p>
     </section>
 
     <!-- ============ 10 ============ -->

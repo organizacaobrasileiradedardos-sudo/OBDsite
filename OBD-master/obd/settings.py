@@ -98,7 +98,8 @@ ROOT_URLCONF = 'obd.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        # obd/templates: substituições de telas do admin (ex.: admin/base_site.html).
+        'DIRS': [BASE_DIR / 'obd' / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [

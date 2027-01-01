@@ -904,10 +904,10 @@ inscritos, pagos e pendentes. Na tela de um torneio:
 
 **O início e o prazo são em hora de Brasília.** O servidor roda com `TIME_ZONE = 'UTC'`, e o admin grava
 a hora exatamente como foi digitada: "23:59" vira 23:59 UTC, embora quem digitou quisesse
-dizer 23:59 de Brasília. Por isso o aviso "Você está 3 horas atrás do horário do servidor"
-no formulário. Comparar o prazo com o relógio real do servidor fecharia as inscrições
+dizer 23:59 de Brasília. Comparar o prazo com o relógio real do servidor fecharia as inscrições
 3 horas antes da hora (e as abriria 3 horas antes também). A comparação usa `agora_no_relogio_da_obd()`, em `core/datas.py`,
-que devolve a hora de Brasília no mesmo formato em que as datas estão gravadas.
+que devolve a hora de Brasília no mesmo formato em que as datas estão gravadas. Os botões
+"Hoje" e "Agora" do admin também preenchem a hora de Brasília (ver 9.14).
 
 O código está em `obd/dashboards/players/inscricoes/`.
 
@@ -1562,6 +1562,21 @@ declarada no `n01_data.js` que a página carrega (a situação atual). Só se os
 Se a captura voltar a falhar com erro de endereço ou de certificado, o diagnóstico é curto:
 baixe a página do torneio, procure o `src` do `n01_data.js`, baixe esse arquivo e veja o
 que `phpSite` diz hoje.
+
+### 9.14 Os botões "Hoje" e "Agora" do admin preenchiam a hora do servidor
+
+Todo o site lê as horas digitadas no admin como hora de Brasília (ver 5.16). Mas os atalhos
+"Hoje" e "Agora", ao lado dos campos de data e hora, preenchiam a hora do **servidor**, que
+roda em UTC, 3 horas à frente. Um banner salvo com "Agora" às 10h50 ficava gravado para as
+13h50 e só entrava no ar 3 horas depois, e o "Hoje" depois das 21h preenchia o dia seguinte.
+Aconteceu com o primeiro banner, em 01/01/2027.
+
+Corrigido em `obd/templates/admin/base_site.html`, que substitui a tela base do admin (a
+pasta `obd/templates` está em `TEMPLATES['DIRS']`, na frente dos templates dos apps). Ele
+troca o `data-admin-utc-offset` do `<body>`, de onde o JavaScript do Django tira o fuso do
+servidor, pelo fuso de Brasília. Com isso os atalhos preenchem a hora de Brasília e some o
+aviso "Você está 3 horas atrás do horário do servidor". Horas salvas com os atalhos antes
+dessa correção estão 3 horas à frente.
 
 ---
 
