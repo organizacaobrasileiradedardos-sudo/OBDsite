@@ -1182,8 +1182,8 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
           em 2026.</p>
       </div>
 
-      <p>No bloco <strong>“OBD em Números”</strong> convivem recortes diferentes, e é o que mais
-        engana:</p>
+      <p>No bloco <strong>“OBD em Números <em>ano</em>”</strong> o título traz o ano corrente, e só o
+        número de jogadores não zera na virada. Convivem recortes diferentes, e é o que mais engana:</p>
 
       <div class="tbl">
         <table>
@@ -1191,7 +1191,7 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
           <tbody>
             <tr><td>Torneios Realizados em <em>ano</em></td><td>Ano corrente (horário de Brasília), por <code>date</code>, só com <code>in_progress=False</code></td><td>sim</td></tr>
             <tr><td>Jogadores Cadastrados</td><td>Todos, de todos os tempos</td><td>sim, não cita ano</td></tr>
-            <tr><td>Partidas Disputadas</td><td>Todas, de todos os tempos (soma de <code>matches_played</code> dividida por 2, porque cada jogo conta nas duas pontas)</td><td>sim, não cita ano</td></tr>
+            <tr><td>Partidas Disputadas em <em>ano</em></td><td>Ano corrente (horário de Brasília), pela data de realização do torneio (soma de <code>matches_played</code> dividida por 2, porque cada jogo conta nas duas pontas). Até 01/01/2027 somava todos os anos</td><td>sim</td></tr>
             <tr><td>180s em <em>ano</em></td><td>Ano corrente (horário de Brasília), pela data de realização do torneio, inclusive etapa em andamento. Até 14/12/2026 somava todos os anos com o rótulo “180s no ano”</td><td>sim</td></tr>
             <tr><td>Premiação Distribuída em <em>ano</em></td><td>Ano corrente (horário de Brasília): Order of Merit pela data da etapa + <code>prize_value</code> pela data de realização (ver 5.2)</td><td>sim</td></tr>
           </tbody>
@@ -1199,7 +1199,7 @@ torneio : 'Open São Roque 2026 - OBD 21.02.2026'</code></pre>
       </div>
 
       <div class="alerta">
-        <span class="tarja-rot">Os três números do ano dependem da data de realização</span>
+        <span class="tarja-rot">Os quatro números do ano dependem da data de realização</span>
         <p>Ela nasce com o dia da captura, e um torneio de dezembro capturado em janeiro conta no ano
           errado até alguém corrigir a data no painel (ver 7.1).</p>
       </div>

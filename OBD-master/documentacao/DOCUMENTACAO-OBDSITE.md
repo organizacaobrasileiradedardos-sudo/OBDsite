@@ -668,19 +668,19 @@ Todos mostram **os 5 primeiros** e consideram só linhas vinculadas a um cadastr
 > média de carreira. E como não há filtro de ano, um recorde de 2025 continua no quadro em
 > 2026.
 
-#### O bloco "OBD em Números"
+#### O bloco "OBD em Números *ano*"
 
-Aqui convivem recortes diferentes no mesmo bloco, e é o que mais engana:
+O título traz o ano corrente, e só o número de jogadores não zera na virada. Aqui convivem recortes diferentes no mesmo bloco, e é o que mais engana:
 
 | Número | Recorte real | O rótulo combina? |
 |---|---|---|
 | Torneios Realizados em *ano* | Ano corrente (horário de Brasília), por `date`, só com `in_progress=False` | sim |
 | Jogadores Cadastrados | Todos, de todos os tempos | sim, não cita ano |
-| Partidas Disputadas | Todas, de todos os tempos (soma de `matches_played` dividida por 2, porque cada jogo conta nas duas pontas) | sim, não cita ano |
+| Partidas Disputadas em *ano* | Ano corrente (horário de Brasília), pela data de realização do torneio (soma de `matches_played` dividida por 2, porque cada jogo conta nas duas pontas). Até 01/01/2027 somava todos os anos | sim |
 | 180s em *ano* | Ano corrente (horário de Brasília), pela data de realização do torneio, inclusive etapa em andamento. Até 14/12/2026 somava todos os anos com o rótulo "180s no ano" | sim |
 | Premiação Distribuída em *ano* | Ano corrente (horário de Brasília): Order of Merit pela data da etapa + `prize_value` pela data de realização (ver 5.2) | sim |
 
-> **Os três números do ano dependem da data de realização estar certa.** Ela nasce com o dia
+> **Os quatro números do ano dependem da data de realização estar certa.** Ela nasce com o dia
 > da captura, e um torneio de dezembro capturado em janeiro conta no ano errado até alguém
 > corrigir a data no painel (ver 7.1).
 

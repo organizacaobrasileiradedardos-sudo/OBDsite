@@ -287,7 +287,7 @@
                         </div>
 
                         <section class="obd-numeros" aria-labelledby="obd-numeros-titulo">
-                        <h4 class="obd-numeros-titulo text-center fw-bold" id="obd-numeros-titulo"><i class="bi bi-bar-chart-fill"></i> OBD em Números</h4>
+                        <h4 class="obd-numeros-titulo text-center fw-bold" id="obd-numeros-titulo"><i class="bi bi-bar-chart-fill"></i> OBD em Números {{ obd_numbers.year }}</h4>
                         <div class="row g-3 text-center">
                             <div class="col-6 col-lg">
                                 <div class="obd-num obd-num-red">
@@ -307,7 +307,7 @@
                                 <div class="obd-num obd-num-gold">
                                     <i class="bi bi-controller"></i>
                                     <div class="obd-num-valor">{{ obd_numbers.matches|floatformat:"g" }}</div>
-                                    <div class="obd-num-rotulo">Partidas disputadas</div>
+                                    <div class="obd-num-rotulo">Partidas disputadas em {{ obd_numbers.year }}</div>
                                 </div>
                             </div>
                             <div class="col-6 col-lg">

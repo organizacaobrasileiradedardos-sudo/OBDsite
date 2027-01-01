@@ -187,7 +187,11 @@ def index(request):
         'year': current_year,
         'tournaments': tournaments_count,
         'players': User.objects.filter(profile__isnull=False).count(),
-        'matches': (PlayerTournamentStat.objects.aggregate(Sum('matches_played'))['matches_played__sum'] or 0) // 2,
+        # Partidas do ano, pela data de realização, como os 180s. Até 01/01/2027 somava todos
+        # os anos e não zerava na virada. Cada partida tem dois jogadores, por isso o // 2.
+        'matches': (PlayerTournamentStat.objects.filter(
+            tournament__date__year=current_year
+        ).aggregate(Sum('matches_played'))['matches_played__sum'] or 0) // 2,
         # 180s do ano, pela data de realização, e zera na virada como a premiação. Até
         # 14/12/2026 o rótulo dizia "no ano" mas o número somava todos os anos. Etapa em
         # andamento entra: os 180s dela já foram jogados.
